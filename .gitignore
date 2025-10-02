@@ -1,0 +1,42 @@
+# Build results
+bin/
+obj/
+out/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / VS Code / VS
+.idea/
+.vscode/
+*.DotSettings.user
+
+# Logs
+*.log
+logs/
+log/
+
+# Entity Framework migrations backups
+*Migrations/obj/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+# Cache
+*.dbmdl
+*.bak
+*.ldf
+*.mdf
+*.ndf
+
+# Publish
+publish/
+*.pubxml
+*.pubxml.user
+

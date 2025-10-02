@@ -1,0 +1,6 @@
+@Quizback_HostAddress = http://localhost:5297
+
+GET {{Quizback_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,33 @@
+﻿using Quizback.Aplication.DTOs.Multiplayer;
+using System.Net.WebSockets;
+
+namespace Quizback.Aplication.Services.Interfaces
+{
+    public interface IRoomService
+    {
+        Task JoinAsync(string room, WebSocket socket, RoomUserDto user);
+        Task LeaveAsync(WebSocket socket);
+        Task BroadcastToRoomAsync(string room, object payload);
+
+        Task MarkSwitchAsync(string room, WebSocket socket);
+        Task<bool> AllSwitchedAsync(string room);
+        Task ResetSwitchAsync(string room);
+
+        //Create room
+        Task<RoomResponse> CreateAsync(CreateRoomRequest dto, int? performingUserId = null);
+        Task<RoomResponse?> GetByIdAsync(int id);
+        Task<IReadOnlyList<RoomResponse>> GetAllAsync();
+
+        //Live Quiz
+        Task<bool> MarkSwitchAndMaybeAwardFastestAsync(string room, WebSocket socket, int? questionId = null, int? attemptId = null);
+        Task<bool> ProcessAnswerAsync(string room, WebSocket socket, RoomUserDto user, int? questionId, int? attemptId);
+        Task ResetFastestForRoomAsync(string room);
+
+        Task<bool> TrySetFirstSwitcherAsync(string room, WebSocket socket);
+        Task BroadcastScoreboardForRoomAsync(string room);
+
+        Task MarkFinishedAsync(string room, WebSocket socket);
+        Task<bool> AllFinishedAsync(string room);
+    }
+}
+
