@@ -3,8 +3,36 @@
   "WorkspaceRootPath": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\domain\\enums\\userrole.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\enums\\userrole.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
       "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\roomcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\roomcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\quizcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\quizcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\questioncontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\questioncontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\quizback.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
@@ -87,10 +115,6 @@
       "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\responsepayload.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\domain\\enums\\userrole.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\enums\\userrole.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\domain\\enums\\responsestatus.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\enums\\responsestatus.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -101,10 +125,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\domain\\enums\\quizcategory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\enums\\quizcategory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\services\\authservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -119,26 +139,6 @@
       "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\services\\roomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\roomcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\roomcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\quizcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\quizcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\userscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\questioncontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\questioncontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\services\\interfaces\\iauthservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\services\\interfaces\\iauthservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
@@ -150,140 +150,24 @@
       "DocumentGroups": [
         {
           "DockedWidth": 178,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 5,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "launchSettings.json",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Properties\\launchSettings.json",
               "RelativeDocumentMoniker": "Properties\\launchSettings.json",
               "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Properties\\launchSettings.json",
               "RelativeToolTip": "Properties\\launchSettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAANAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
               "WhenOpened": "2025-10-02T21:24:11.773Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Quizback",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Quizback.csproj",
-              "RelativeDocumentMoniker": "Quizback.csproj",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Quizback.csproj",
-              "RelativeToolTip": "Quizback.csproj",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2025-10-02T21:23:48.694Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "QuizBuilder.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\QuizBuilder.cs",
-              "RelativeDocumentMoniker": "Infrastructure\\EFBuilder\\QuizBuilder.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\QuizBuilder.cs",
-              "RelativeToolTip": "Infrastructure\\EFBuilder\\QuizBuilder.cs",
-              "ViewState": "AgIAAAMAAAAAAAAAAADwvxkAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T21:07:10.051Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "ConnectedUserBuilder.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\ConnectedUserBuilder.cs",
-              "RelativeDocumentMoniker": "Infrastructure\\EFBuilder\\ConnectedUserBuilder.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\ConnectedUserBuilder.cs",
-              "RelativeToolTip": "Infrastructure\\EFBuilder\\ConnectedUserBuilder.cs",
-              "ViewState": "AgIAAA4AAAAAAAAAAAAiwCYAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T21:06:48.346Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "IRoomService.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\Interfaces\\IRoomService.cs",
-              "RelativeDocumentMoniker": "Aplication\\Services\\Interfaces\\IRoomService.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\Interfaces\\IRoomService.cs",
-              "RelativeToolTip": "Aplication\\Services\\Interfaces\\IRoomService.cs",
-              "ViewState": "AgIAABMAAAAAAAAAAAAqwCAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:57:40.169Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 12,
-              "Title": "Quiz.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Quiz.cs",
-              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\Quiz.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Quiz.cs",
-              "RelativeToolTip": "Domain\\Entities\\Quiz\\Quiz.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAgAAAAVAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:53:32.634Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "UserBuilder.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\UserBuilder.cs",
-              "RelativeDocumentMoniker": "Infrastructure\\EFBuilder\\UserBuilder.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\UserBuilder.cs",
-              "RelativeToolTip": "Infrastructure\\EFBuilder\\UserBuilder.cs",
-              "ViewState": "AgIAAAoAAAAAAAAAAAAiwCIAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:07:27.88Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "AppDbContext.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\AppDbContext\\AppDbContext.cs",
-              "RelativeDocumentMoniker": "Infrastructure\\AppDbContext\\AppDbContext.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\AppDbContext\\AppDbContext.cs",
-              "RelativeToolTip": "Infrastructure\\AppDbContext\\AppDbContext.cs",
-              "ViewState": "AgIAAEQAAAAAAAAAAAAiwFAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T18:29:38.359Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Program.cs",
-              "RelativeDocumentMoniker": "Program.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Program.cs",
-              "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAAHYAAAAAAAAAAAAswH8AAABRAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T18:30:07.713Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "QuizCategoriesBuilder.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\QuizCategoriesBuilder.cs",
-              "RelativeDocumentMoniker": "Infrastructure\\EFBuilder\\QuizCategoriesBuilder.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\QuizCategoriesBuilder.cs",
-              "RelativeToolTip": "Infrastructure\\EFBuilder\\QuizCategoriesBuilder.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T21:07:15.985Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 11,
               "Title": "RoomBuilder.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\RoomBuilder.cs",
               "RelativeDocumentMoniker": "Infrastructure\\EFBuilder\\RoomBuilder.cs",
@@ -291,129 +175,49 @@
               "RelativeToolTip": "Infrastructure\\EFBuilder\\RoomBuilder.cs",
               "ViewState": "AgIAAA0AAAAAAAAAAAAiwCUAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T21:07:21.342Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-02T21:07:21.342Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
-              "Title": "WebSocketHandler.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
-              "RelativeDocumentMoniker": "Aplication\\Multiplayer\\WebSocketHandler.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
-              "RelativeToolTip": "Aplication\\Multiplayer\\WebSocketHandler.cs",
-              "ViewState": "AgIAAOUAAAAAAAAAAAAqwPIAAABYAAAAAAAAAA==",
+              "DocumentIndex": 2,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "Controllers\\AuthController.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "Controllers\\AuthController.cs",
+              "ViewState": "AgIAABAAAAAAAAAAAAAkwCYAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:50:44.373Z",
+              "WhenOpened": "2025-10-02T20:02:08.971Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 15,
-              "Title": "QuizAttempt.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\QuizAttempt.cs",
-              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\QuizAttempt.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\QuizAttempt.cs",
-              "RelativeToolTip": "Domain\\Entities\\Quiz\\QuizAttempt.cs",
-              "ViewState": "AgIAAAgAAAAAAAAAAAAAAAgAAAASAAAAAAAAAA==",
+              "Title": "QuizBuilder.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\QuizBuilder.cs",
+              "RelativeDocumentMoniker": "Infrastructure\\EFBuilder\\QuizBuilder.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\QuizBuilder.cs",
+              "RelativeToolTip": "Infrastructure\\EFBuilder\\QuizBuilder.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAADwvxkAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:54:38.187Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-02T21:07:10.051Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
-              "Title": "Question.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Question.cs",
-              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\Question.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Question.cs",
-              "RelativeToolTip": "Domain\\Entities\\Quiz\\Question.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAgAAAAbAAAAAAAAAA==",
+              "DocumentIndex": 7,
+              "Title": "QuestionController.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuestionController.cs",
+              "RelativeDocumentMoniker": "Controllers\\QuestionController.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuestionController.cs",
+              "RelativeToolTip": "Controllers\\QuestionController.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAEwAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:38:49.314Z",
+              "WhenOpened": "2025-10-02T20:02:29.377Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
-              "Title": "QuestionType.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuestionType.cs",
-              "RelativeDocumentMoniker": "Domain\\Enums\\QuestionType.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuestionType.cs",
-              "RelativeToolTip": "Domain\\Enums\\QuestionType.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:36:50.238Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 18,
-              "Title": "QuestionDto.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\DTOs\\Quiz\\QuestionDto.cs",
-              "RelativeDocumentMoniker": "Aplication\\DTOs\\Quiz\\QuestionDto.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\DTOs\\Quiz\\QuestionDto.cs",
-              "RelativeToolTip": "Aplication\\DTOs\\Quiz\\QuestionDto.cs",
-              "ViewState": "AgIAAAcAAAAAAAAAAAAtwA8AAAARAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:34:44.64Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 13,
-              "Title": "QuizAttemptService.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuizAttemptService.cs",
-              "RelativeDocumentMoniker": "Aplication\\Services\\QuizAttemptService.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuizAttemptService.cs",
-              "RelativeToolTip": "Aplication\\Services\\QuizAttemptService.cs",
-              "ViewState": "AgIAABYBAAAAAAAAAAAiwCYBAAAhAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T18:27:15.646Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "QuizService.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuizService.cs",
-              "RelativeDocumentMoniker": "Aplication\\Services\\QuizService.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuizService.cs",
-              "RelativeToolTip": "Aplication\\Services\\QuizService.cs",
-              "ViewState": "AgIAADQAAAAAAAAAAAAqwEEAAAAhAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T18:27:27.361Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "appsettings.json",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\appsettings.json",
-              "RelativeDocumentMoniker": "appsettings.json",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\appsettings.json",
-              "RelativeToolTip": "appsettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2025-10-02T18:32:37.289Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 20,
-              "Title": "ResponsePayload.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\ResponsePayload.cs",
-              "RelativeDocumentMoniker": "Domain\\ResponsePayload.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\ResponsePayload.cs",
-              "RelativeToolTip": "Domain\\ResponsePayload.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:37:20.042Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 0,
               "Title": "UserRole.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\UserRole.cs",
               "RelativeDocumentMoniker": "Domain\\Enums\\UserRole.cs",
@@ -426,59 +230,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
-              "Title": "QuestionService.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuestionService.cs",
-              "RelativeDocumentMoniker": "Aplication\\Services\\QuestionService.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuestionService.cs",
-              "RelativeToolTip": "Aplication\\Services\\QuestionService.cs",
-              "ViewState": "AgIAADYAAAAAAAAAAAAqwEMAAAAbAAAAAAAAAA==",
+              "DocumentIndex": 14,
+              "Title": "QuizCategoriesBuilder.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\QuizCategoriesBuilder.cs",
+              "RelativeDocumentMoniker": "Infrastructure\\EFBuilder\\QuizCategoriesBuilder.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\QuizCategoriesBuilder.cs",
+              "RelativeToolTip": "Infrastructure\\EFBuilder\\QuizCategoriesBuilder.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T18:27:03.358Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-02T21:07:15.985Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
-              "Title": "ResponseStatus.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\ResponseStatus.cs",
-              "RelativeDocumentMoniker": "Domain\\Enums\\ResponseStatus.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\ResponseStatus.cs",
-              "RelativeToolTip": "Domain\\Enums\\ResponseStatus.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:37:16.89Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 23,
-              "Title": "QuizDifficulty.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuizDifficulty.cs",
-              "RelativeDocumentMoniker": "Domain\\Enums\\QuizDifficulty.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuizDifficulty.cs",
-              "RelativeToolTip": "Domain\\Enums\\QuizDifficulty.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:37:15.996Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 24,
-              "Title": "QuizCategory.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuizCategory.cs",
-              "RelativeDocumentMoniker": "Domain\\Enums\\QuizCategory.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuizCategory.cs",
-              "RelativeToolTip": "Domain\\Enums\\QuizCategory.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:37:14.801Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 6,
               "Title": "QuizAttemptController.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizAttemptController.cs",
               "RelativeDocumentMoniker": "Controllers\\QuizAttemptController.cs",
@@ -491,20 +255,285 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 29,
+              "DocumentIndex": 5,
+              "Title": "QuizController.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizController.cs",
+              "RelativeDocumentMoniker": "Controllers\\QuizController.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizController.cs",
+              "RelativeToolTip": "Controllers\\QuizController.cs",
+              "ViewState": "AgIAAFIAAAAAAAAAAAAiwGgAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:03:13.591Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
               "Title": "RoomController.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\RoomController.cs",
               "RelativeDocumentMoniker": "Controllers\\RoomController.cs",
               "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\RoomController.cs",
               "RelativeToolTip": "Controllers\\RoomController.cs",
-              "ViewState": "AgIAACIAAAAAAAAAAAAiwC8AAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAC8AAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-10-02T20:03:31.512Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "UsersController.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\UsersController.cs",
+              "RelativeDocumentMoniker": "Controllers\\UsersController.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\UsersController.cs",
+              "RelativeToolTip": "Controllers\\UsersController.cs",
+              "ViewState": "AgIAABwAAAAAAAAAAAAgwDMAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:03:45.673Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Program.cs",
+              "RelativeDocumentMoniker": "Program.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAHYAAAAAAAAAAAAswH8AAABRAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T18:30:07.713Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\AppDbContext\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "Infrastructure\\AppDbContext\\AppDbContext.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\AppDbContext\\AppDbContext.cs",
+              "RelativeToolTip": "Infrastructure\\AppDbContext\\AppDbContext.cs",
+              "ViewState": "AgIAAEQAAAAAAAAAAAAiwFAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T18:29:38.359Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "UserBuilder.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\UserBuilder.cs",
+              "RelativeDocumentMoniker": "Infrastructure\\EFBuilder\\UserBuilder.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\UserBuilder.cs",
+              "RelativeToolTip": "Infrastructure\\EFBuilder\\UserBuilder.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAiwCIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:07:27.88Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "Quiz.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Quiz.cs",
+              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\Quiz.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Quiz.cs",
+              "RelativeToolTip": "Domain\\Entities\\Quiz\\Quiz.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAgAAAAVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:53:32.634Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "IRoomService.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\Interfaces\\IRoomService.cs",
+              "RelativeDocumentMoniker": "Aplication\\Services\\Interfaces\\IRoomService.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\Interfaces\\IRoomService.cs",
+              "RelativeToolTip": "Aplication\\Services\\Interfaces\\IRoomService.cs",
+              "ViewState": "AgIAABMAAAAAAAAAAAAqwCAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:57:40.169Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "ConnectedUserBuilder.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\ConnectedUserBuilder.cs",
+              "RelativeDocumentMoniker": "Infrastructure\\EFBuilder\\ConnectedUserBuilder.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\EFBuilder\\ConnectedUserBuilder.cs",
+              "RelativeToolTip": "Infrastructure\\EFBuilder\\ConnectedUserBuilder.cs",
+              "ViewState": "AgIAAA4AAAAAAAAAAAAiwCYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T21:06:48.346Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "Quizback",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Quizback.csproj",
+              "RelativeDocumentMoniker": "Quizback.csproj",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Quizback.csproj",
+              "RelativeToolTip": "Quizback.csproj",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2025-10-02T21:23:48.694Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "WebSocketHandler.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
+              "RelativeDocumentMoniker": "Aplication\\Multiplayer\\WebSocketHandler.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
+              "RelativeToolTip": "Aplication\\Multiplayer\\WebSocketHandler.cs",
+              "ViewState": "AgIAAOUAAAAAAAAAAAAqwPIAAABYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:50:44.373Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "QuizAttempt.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\QuizAttempt.cs",
+              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\QuizAttempt.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\QuizAttempt.cs",
+              "RelativeToolTip": "Domain\\Entities\\Quiz\\QuizAttempt.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAAAAAAgAAAASAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:54:38.187Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "Question.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Question.cs",
+              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\Question.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Question.cs",
+              "RelativeToolTip": "Domain\\Entities\\Quiz\\Question.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAgAAAAbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:38:49.314Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "QuestionType.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuestionType.cs",
+              "RelativeDocumentMoniker": "Domain\\Enums\\QuestionType.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuestionType.cs",
+              "RelativeToolTip": "Domain\\Enums\\QuestionType.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:36:50.238Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "QuestionDto.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\DTOs\\Quiz\\QuestionDto.cs",
+              "RelativeDocumentMoniker": "Aplication\\DTOs\\Quiz\\QuestionDto.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\DTOs\\Quiz\\QuestionDto.cs",
+              "RelativeToolTip": "Aplication\\DTOs\\Quiz\\QuestionDto.cs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAtwA8AAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:34:44.64Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "QuizAttemptService.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuizAttemptService.cs",
+              "RelativeDocumentMoniker": "Aplication\\Services\\QuizAttemptService.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuizAttemptService.cs",
+              "RelativeToolTip": "Aplication\\Services\\QuizAttemptService.cs",
+              "ViewState": "AgIAABYBAAAAAAAAAAAiwCYBAAAhAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T18:27:15.646Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "QuizService.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuizService.cs",
+              "RelativeDocumentMoniker": "Aplication\\Services\\QuizService.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuizService.cs",
+              "RelativeToolTip": "Aplication\\Services\\QuizService.cs",
+              "ViewState": "AgIAADQAAAAAAAAAAAAqwEEAAAAhAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T18:27:27.361Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\appsettings.json",
+              "RelativeDocumentMoniker": "appsettings.json",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\appsettings.json",
+              "RelativeToolTip": "appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-10-02T18:32:37.289Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 27,
+              "Title": "ResponsePayload.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\ResponsePayload.cs",
+              "RelativeDocumentMoniker": "Domain\\ResponsePayload.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\ResponsePayload.cs",
+              "RelativeToolTip": "Domain\\ResponsePayload.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:37:20.042Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "QuestionService.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuestionService.cs",
+              "RelativeDocumentMoniker": "Aplication\\Services\\QuestionService.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuestionService.cs",
+              "RelativeToolTip": "Aplication\\Services\\QuestionService.cs",
+              "ViewState": "AgIAADYAAAAAAAAAAAAqwEMAAAAbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T18:27:03.358Z"
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 28,
+              "Title": "ResponseStatus.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\ResponseStatus.cs",
+              "RelativeDocumentMoniker": "Domain\\Enums\\ResponseStatus.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\ResponseStatus.cs",
+              "RelativeToolTip": "Domain\\Enums\\ResponseStatus.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:37:16.89Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 29,
+              "Title": "QuizDifficulty.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuizDifficulty.cs",
+              "RelativeDocumentMoniker": "Domain\\Enums\\QuizDifficulty.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuizDifficulty.cs",
+              "RelativeToolTip": "Domain\\Enums\\QuizDifficulty.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:37:15.996Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 30,
+              "Title": "QuizCategory.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuizCategory.cs",
+              "RelativeDocumentMoniker": "Domain\\Enums\\QuizCategory.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Enums\\QuizCategory.cs",
+              "RelativeToolTip": "Domain\\Enums\\QuizCategory.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-02T20:37:14.801Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 33,
               "Title": "RoomService.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
               "RelativeDocumentMoniker": "Aplication\\Services\\RoomService.cs",
@@ -512,12 +541,11 @@
               "RelativeToolTip": "Aplication\\Services\\RoomService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T18:27:46.542Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-02T18:27:46.542Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 27,
+              "DocumentIndex": 32,
               "Title": "UserService.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\UserService.cs",
               "RelativeDocumentMoniker": "Aplication\\Services\\UserService.cs",
@@ -525,12 +553,11 @@
               "RelativeToolTip": "Aplication\\Services\\UserService.cs",
               "ViewState": "AgIAAAIAAAAAAAAAAAAYwAYAAAAkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T18:27:56.493Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-02T18:27:56.493Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 26,
+              "DocumentIndex": 31,
               "Title": "AuthService.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\AuthService.cs",
               "RelativeDocumentMoniker": "Aplication\\Services\\AuthService.cs",
@@ -538,60 +565,7 @@
               "RelativeToolTip": "Aplication\\Services\\AuthService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T18:26:50.014Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 30,
-              "Title": "QuizController.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizController.cs",
-              "RelativeDocumentMoniker": "Controllers\\QuizController.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizController.cs",
-              "RelativeToolTip": "Controllers\\QuizController.cs",
-              "ViewState": "AgIAAFsAAAAAAAAAAAAiwGgAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:03:13.591Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 31,
-              "Title": "UsersController.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\UsersController.cs",
-              "RelativeDocumentMoniker": "Controllers\\UsersController.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\UsersController.cs",
-              "RelativeToolTip": "Controllers\\UsersController.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAHIAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:03:45.673Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 32,
-              "Title": "QuestionController.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuestionController.cs",
-              "RelativeDocumentMoniker": "Controllers\\QuestionController.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuestionController.cs",
-              "RelativeToolTip": "Controllers\\QuestionController.cs",
-              "ViewState": "AgIAAEEAAAAAAAAAAAAIwEwAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:02:29.377Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 33,
-              "Title": "AuthController.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\AuthController.cs",
-              "RelativeDocumentMoniker": "Controllers\\AuthController.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\AuthController.cs",
-              "RelativeToolTip": "Controllers\\AuthController.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T20:02:08.971Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-02T18:26:50.014Z"
             },
             {
               "$type": "Document",
@@ -603,8 +577,7 @@
               "RelativeToolTip": "Aplication\\Services\\Interfaces\\IAuthService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-02T18:26:07.902Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-02T18:26:07.902Z"
             }
           ]
         }
