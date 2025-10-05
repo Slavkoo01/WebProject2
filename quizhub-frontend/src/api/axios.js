@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:5009/api", // važno: '/api' uključen
+  baseURL: import.meta.env.VITE_API_URL, // važno: '/api' uključen
   // withCredentials: true, // ne treba za Bearer token; koristi se sa cookie-based auth
 });
 

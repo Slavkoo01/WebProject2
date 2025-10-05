@@ -1,66 +1,75 @@
 import React from "react";
 import {
-  AppBar,
-  Toolbar,
-  Typography,
   Box,
   Button,
   Container,
+  Typography,
+  Stack,
+  Paper,
+  Divider,
 } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 
 function isAdmin(user) {
   if (!user || typeof user !== "object") return false;
-
-  const role = user.role;
-  const roles = user.roles;
-  const claims = user.claims;
-
-  if (typeof role === "string" && role.toLowerCase() === "admin") return true;
-
-  if (Array.isArray(roles)) {
-    if (
-      roles.some((r) => typeof r === "string" && r.toLowerCase() === "admin")
-    ) {
-      return true;
-    }
-  }
-
-  if (Array.isArray(claims)) {
-    if (
-      claims.some((c) => typeof c === "string" && c.toLowerCase() === "admin")
-    ) {
-      return true;
-    }
-  }
-
-  return false;
+  const role = (user.role ?? "").toString().toLowerCase();
+  if (role === "admin") return true;
+  const roles = (user.roles ?? []).map(r => (r ?? "").toString().toLowerCase());
+  const claims = (user.claims ?? []).map(c => (c ?? "").toString().toLowerCase());
+  return roles.includes("admin") || claims.includes("admin");
 }
 
 export default function Layout({ children }) {
-  const { user, logout, loading } = useAuth(); // 👈 Dodaj loading iz AuthProvider
+  const { user, logout, loading } = useAuth();
+  if (loading) return null;
 
-  if (loading) return null; // 👈 Ne prikazuj ništa dok se auth ne učita
+  // gradient used in the screenshot
+  const gradient =
+    "linear-gradient(90deg, #17377F 0%, #0080FF 60%, #2B6FBC 100%)";
 
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
-      <AppBar position="static" color="inherit" elevation={1}>
-        <Container maxWidth="lg">
-          <Toolbar
-            disableGutters
-            sx={{ display: "flex", justifyContent: "space-between" }}
-          >
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.default", color: "text.primary" }}>
+      {/* Pill Navbar */}
+      <Box
+        sx={{
+          position: "sticky",
+          top: 16,
+          zIndex: 1200,
+          display: "flex",
+          justifyContent: "center",
+          px: 2,
+        }}
+      >
+        <Box
+          sx={{
+            width: "100%",
+            maxWidth: 1200,
+            px: 2.5,
+            py: 1.25,
+            borderRadius: 9999, // pill
+            background: gradient,
+            border: (t) => `0px solid ${t.palette.divider}`,
+            boxShadow:
+              "0 10px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06)",
+          }}
+        >
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
             <Typography
               component={RouterLink}
               to="/"
-              variant="h6"
-              sx={{ textDecoration: "none", color: "inherit", fontWeight: 700 }}
+              sx={{
+                color: "#fff",
+                textDecoration: "none",
+                fontWeight: 800,
+                letterSpacing: 1,
+                fontSize: 18,
+              }}
             >
-              QuizHub
+              Quizzes
             </Typography>
 
-            <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+            <Stack direction="row" spacing={1.5} alignItems="center">
               {user ? (
                 <>
                   {isAdmin(user) && (
@@ -68,35 +77,57 @@ export default function Layout({ children }) {
                       component={RouterLink}
                       to="/createroom"
                       size="small"
+                      variant="text"
+                      color="success"
                     >
                       Create Room
                     </Button>
+
                   )}
-                  <Button component={RouterLink} to="/rooms" size="small">
+                  <Button component={RouterLink} to="/rooms" size="small" sx={{ color: "#fff" }}>
                     Room
                   </Button>
-                  <Button component={RouterLink} to="/Users/me" size="small">
+                  <Button component={RouterLink} to="/Users/me" size="small" sx={{ color: "#fff" }}>
                     {user.username}
                   </Button>
-                  <Button component={RouterLink} to="/history" size="small">
+                  <Button component={RouterLink} to="/history" size="small" sx={{ color: "#fff" }}>
                     My results
                   </Button>
-                  <Button onClick={logout} color="error" size="small">
+                  <Button onClick={logout} size="small" color="error" variant="contained">
                     Logout
                   </Button>
                 </>
               ) : (
-                <Button component={RouterLink} to="/login" size="small">
+                <Button
+                  component={RouterLink}
+                  to="/login"
+                  size="small"
+                  variant="contained"
+                  color="success"
+                  sx={{ color: "#fff" }}
+                >
                   Login
                 </Button>
               )}
-            </Box>
-          </Toolbar>
-        </Container>
-      </AppBar>
+            </Stack>
+          </Stack>
+        </Box>
+      </Box>
 
-      <Container maxWidth="lg" sx={{ py: 3 }}>
-        {children}
+      {/* Main content area */}
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        {/* Outer “card” wrapper to match the screenshot’s boxed sections */}
+        <Paper sx={{ p: 3 }}>
+          {children}
+        </Paper>
+      </Container>
+
+      <Container maxWidth="lg" sx={{ pb: 4 }}>
+        <Paper sx={{ p: 2, bgcolor: "background.default", borderRadius: 12 }}>
+          <Typography variant="body2" color="text.secondary" align="center">
+            © {new Date().getFullYear()} QuizHub
+          </Typography>
+        </Paper>
       </Container>
     </Box>
   );

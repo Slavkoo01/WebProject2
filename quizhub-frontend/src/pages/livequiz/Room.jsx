@@ -71,9 +71,12 @@ export default function RoomPage() {
   const [tick, setTick] = useState(0);
   const [nextPending, setNextPending] = useState(false);
 
-  const wsUrl = `${window.location.protocol === "https:" ? "wss" : "ws"}://${
-    window.location.hostname
-  }:5013/ws`;
+  // Prefer env if present; fallback to host:5009
+  const wsUrl =
+    import.meta.env.VITE_WS_URL ??
+    `${window.location.protocol === "https:" ? "wss" : "ws"}://${
+      window.location.hostname
+    }:5009/ws`;
 
   const {
     user,
@@ -84,6 +87,7 @@ export default function RoomPage() {
     sendSwitch,
     sendMessage,
     sendScoreUpdate,
+    sendFinish, // <-- added
     subscribe,
   } = useRoomSocket({ roomId, wsUrl });
 
@@ -101,6 +105,7 @@ export default function RoomPage() {
         if (!mounted) return;
         setRoom(payload);
       } catch (err) {
+        console.error(err);
         setRoomError("Cannot load room (check console)");
       } finally {
         if (mounted) setLoadingRoom(false);
@@ -163,9 +168,7 @@ export default function RoomPage() {
   // -------------------- LOAD QUESTIONS --------------------
   const quizStartTime = room?.startAt ? parseUtcIso(room.startAt) : null;
   const hasStartTime = !!quizStartTime;
-  const startedByTime = hasStartTime
-    ? quizStartTime.getTime() <= Date.now()
-    : true;
+  const startedByTime = hasStartTime ? quizStartTime.getTime() <= Date.now() : true;
   const enoughPlayers = (users?.length ?? 0) >= 2;
   const quizReadyToStart = startedByTime && enoughPlayers;
 
@@ -186,6 +189,7 @@ export default function RoomPage() {
         list.forEach((q) => (initial[q.id] = { selected: [], text: "" }));
         setAnswers(initial);
       } catch (err) {
+        console.error(err);
         setQuestionsError("Cannot fetch questions (check console)");
       } finally {
         setLoadingQuestions(false);
@@ -193,7 +197,7 @@ export default function RoomPage() {
     }
     if (quizReadyToStart && questions.length === 0 && !loadingQuestions)
       loadQuestions();
-  }, [quizReadyToStart, room?.quizId, loadingQuestions, tick, users.length]);
+  }, [quizReadyToStart, room?.quizId, loadingQuestions, tick, users.length, questions.length]);
 
   // -------------------- AUTO-START ATTEMPT --------------------
   useEffect(() => {
@@ -208,7 +212,8 @@ export default function RoomPage() {
         if (payload)
           setAttemptId(Number(payload.attemptId ?? payload.AttemptId ?? null));
       } catch (e) {
-        // ignore
+        // ignore (could already exist)
+        console.warn("[RoomPage] startAttempt warn:", e?.response?.data ?? e?.message ?? e);
       }
     }
     if (quizReadyToStart && !attemptId && room?.quizId && connected && user)
@@ -357,7 +362,7 @@ export default function RoomPage() {
         submitResult?.percentage ??
         (totalPoints / totalQuestionsFromServer) * 100;
 
-      // Local optimistic update
+      // Local optimistic update for your scoreboard card
       setLocalScoreboard((prev) => {
         const uid = user?.id ?? 0;
         const entry = {
@@ -379,7 +384,7 @@ export default function RoomPage() {
         return next;
       });
 
-      // Wait briefly for server award messages
+      // Briefly wait for server WS confirmations to arrive for this question
       await new Promise((resolve) => {
         let settled = false;
         const to = setTimeout(() => {
@@ -434,7 +439,7 @@ export default function RoomPage() {
         });
       });
 
-      // Send WS score update
+      // Send WS score update (authoritative server also updates)
       if (typeof sendScoreUpdate === "function") {
         sendScoreUpdate(
           Number(totalPoints),
@@ -445,7 +450,6 @@ export default function RoomPage() {
       }
 
       const isLast = currentQIndex >= questions.length - 1;
-      console.log("NIGGERRRRRRR ", isLast);
       if (isLast) {
         const answersArray = [
           ...buildAnswersArrayForFinish(),
@@ -462,12 +466,11 @@ export default function RoomPage() {
         ];
 
         const finishPayload = { attemptId, answers: answersArray };
-        console.log("NIGGERRRRRRR ", finishPayload);
+
         const finishRes = await api.post("/QuizAttempt/finish", finishPayload, {
           headers: { ...authHeaders(), "Content-Type": "application/json" },
         });
         const finishResult = finishRes?.data?.data ?? finishRes?.data ?? null;
-        console.log("NIGGERRRRRRR ", finishResult);
 
         setQuizFinished(true);
 
@@ -487,14 +490,21 @@ export default function RoomPage() {
           else prev.push(entry);
           return [...prev].sort((a, b) => b.score - a.score);
         });
+
+        // 🔔 tell WS server we finished so it can flush room totals
+        if (typeof sendFinish === "function") {
+          sendFinish(attemptId ?? null);
+        }
       }
 
+      // Mark switch for this question (server decides first-switch & fastest)
       sendSwitch(question?.id ?? null, attemptId ? Number(attemptId) : null);
     } catch (e) {
       alert("Error submitting answer/finish. Check console.");
       console.error("[RoomPage] handleNext error", e);
     } finally {
-      setTimeout(() => setNextPending(false), 9000);
+      // a small UX cooldown to avoid accidental double NEXT
+      setTimeout(() => setNextPending(false), 900);
     }
   }, [
     connected,
@@ -505,6 +515,7 @@ export default function RoomPage() {
     sendScoreUpdate,
     sendSwitch,
     subscribe,
+    sendFinish,
     user,
   ]);
 

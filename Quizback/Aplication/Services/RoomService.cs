@@ -1,36 +1,53 @@
-﻿using Quizback.Aplication.DTOs.Multiplayer;
+﻿using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.WebSockets;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Quizback.Aplication.DTOs.Multiplayer;
 using Quizback.Aplication.Services.Interfaces;
 using Quizback.Domain.Entities.Multiplayer;
 using Quizback.Domain.Entities.Quiz;
 using Quizback.Infrastructure.AppDbContext;
-using System.Collections.Concurrent;
-using System.Net.WebSockets;
-using Microsoft.EntityFrameworkCore;
-using System.Text;
-using System.Text.Json;
 
 namespace Quizback.Aplication.Services
 {
     public class RoomService : IRoomService
     {
+        public sealed class ScoreEntry
+        {
+            public int UserId { get; init; }
+            public decimal Score { get; set; }
+            public int Correct { get; set; }
+        }
+
         public class RoomState
         {
             public ConcurrentDictionary<WebSocket, RoomUserDto> Users { get; } = new();
             public HashSet<WebSocket> SwitchedSockets { get; } = new();
 
-            public int? CurrentQuestionId { get; set; } = null;
+            public readonly object LockObj = new();
 
-            // Fastest-related state
-            public int? FastestAwardedForQuestionId { get; set; } = null;
-            public string? FastestUserId { get; set; } = null;
+            // in-memory scoreboard per user
+            public Dictionary<int, ScoreEntry> Scores { get; } = new();
 
-            // FIRST-SWITCHER
-            public WebSocket? FirstSwitcherSocket { get; set; } = null;
-            public string? FirstSwitcherUserId { get; set; } = null;
-            public DateTime? FirstSwitchTimeUtc { get; set; } = null;
+            // stable mapping: userId -> “current” attemptId to flush into
+            public Dictionary<int, int> AttemptIdByUser { get; } = new();
 
-            // Lock object for compound ops
-            public object LockObj { get; } = new();
+            // first-switching, fastest flags etc...
+            public HashSet<(int QuestionId, int AttemptId)> FirstSwitchers = new();
+            public int? CurrentQuestionId { get; set; }
+
+            public int? FastestAwardedForQuestionId { get; set; }
+            public string? FastestUserId { get; set; }
+
+            public WebSocket? FirstSwitcherSocket { get; set; }
+            public string? FirstSwitcherUserId { get; set; }
+            public DateTime? FirstSwitchTimeUtc { get; set; }
         }
 
         private readonly IServiceScopeFactory _scopeFactory;
@@ -41,19 +58,170 @@ namespace Quizback.Aplication.Services
             _scopeFactory = scopeFactory;
         }
 
+        // -------------------- Score flush helpers --------------------
+
+        public async Task FlushScoresToDbAsync(string room)
+        {
+            if (!_rooms.TryGetValue(room, out var state)) return;
+
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            List<(int userId, decimal score, int correct, int attemptId)> rows;
+
+            lock (state.LockObj)
+            {
+                rows = state.Scores
+                    .Select(kv =>
+                    {
+                        var userId = kv.Key;
+                        var se = kv.Value;
+                        state.AttemptIdByUser.TryGetValue(userId, out var attemptId);
+                        return (userId, se.Score, se.Correct, attemptId);
+                    })
+                    .Where(x => x.attemptId != 0)
+                    .ToList();
+            }
+
+            foreach (var row in rows)
+            {
+                await db.Database.ExecuteSqlInterpolatedAsync($@"
+                    UPDATE public.""QuizAttempts"" AS a
+                    SET ""Score"" = {row.score},
+                        ""CorrectAnswers"" = {row.correct},
+                        ""Percentage"" = CASE
+                            WHEN a.""TotalQuestions"" > 0
+                            THEN ({row.score} / a.""TotalQuestions"") * 100.0
+                            ELSE 0
+                        END
+                    WHERE a.""Id"" = {row.attemptId};
+                ");
+            }
+        }
+
+        public async Task FlushUserScoreToDbAsync(string room, int userId)
+        {
+            // If the room isn't active, nothing to do.
+            if (!_rooms.TryGetValue(room, out var state)) return;
+
+            // Pull current in-memory score + attempt mapping
+            decimal score;
+            int correct;
+            int? attemptId = null;
+
+            lock (state.LockObj)
+            {
+                if (state.Scores.TryGetValue(userId, out var se))
+                {
+                    score = se.Score;
+                    correct = se.Correct;
+                }
+                else
+                {
+                    // no entry => nothing to flush
+                    return;
+                }
+
+                if (state.AttemptIdByUser.TryGetValue(userId, out var aid) && aid != 0)
+                    attemptId = aid;
+            }
+
+            // If we still don't know attemptId, try to resolve from DB
+            if (attemptId == null)
+            {
+                var resolved = await ResolveAttemptIdAsync(userId);
+                if (resolved == null) return;
+                attemptId = resolved.Value;
+
+                lock (state.LockObj)
+                {
+                    state.AttemptIdByUser[userId] = attemptId.Value;
+                }
+            }
+
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            // Persist the in-memory scoreboard values to QuizAttempts.
+            // Percentage = (Score / TotalQuestions) * 100
+            await db.Database.ExecuteSqlInterpolatedAsync($@"
+        UPDATE public.""QuizAttempts"" AS a
+        SET ""Score"" = {score},
+            ""CorrectAnswers"" = {correct},
+            ""Percentage"" = CASE
+                WHEN a.""TotalQuestions"" > 0
+                THEN ({score} / a.""TotalQuestions"") * 100.0
+                ELSE 0
+            END
+        WHERE a.""Id"" = {attemptId};
+    ");
+        }
+
+        public Task ResetRoomScoresAsync(string room)
+        {
+            if (_rooms.TryGetValue(room, out var state))
+            {
+                lock (state.LockObj)
+                {
+                    state.Scores.Clear();
+                    state.AttemptIdByUser.Clear();
+                    state.FirstSwitchers.Clear();
+                    state.FastestAwardedForQuestionId = null;
+                    state.FastestUserId = null;
+                }
+            }
+            return Task.CompletedTask;
+        }
+
+        // -------------------- Interface methods & helpers --------------------
+
+        public Task<bool> TrySetFirstSwitcherAsync(string room, int questionId, int attemptId)
+        {
+            if (!_rooms.TryGetValue(room, out var state)) return Task.FromResult(false);
+
+            lock (state.LockObj)
+            {
+                var key = (QuestionId: questionId, AttemptId: attemptId);
+                if (state.FirstSwitchers.Contains(key))
+                    return Task.FromResult(false);
+
+                state.FirstSwitchers.Add(key);
+                return Task.FromResult(true);
+            }
+        }
+
+        public async Task<int?> ResolveAttemptIdAsync(int userId)
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            return await db.QuizAttempts
+                .Where(a => a.UserId == userId && !a.IsCompleted)
+                .OrderByDescending(a => a.StartTime)
+                .Select(a => (int?)a.Id)
+                .FirstOrDefaultAsync();
+        }
+
         public async Task JoinAsync(string room, WebSocket socket, RoomUserDto user)
         {
             var state = _rooms.GetOrAdd(room, _ => new RoomState());
             state.Users[socket] = user;
 
-            try
+            // ensure scoreboard + attempt mapping
+            lock (state.LockObj)
             {
-                Console.WriteLine($"[RoomService] JOIN socketHash={socket.GetHashCode()} user={user.Username}({user.Id}) room={room} time={DateTime.UtcNow:O}");
+                if (!state.Scores.ContainsKey(user.Id))
+                    state.Scores[user.Id] = new ScoreEntry { UserId = user.Id, Score = 0, Correct = 0 };
             }
-            catch { }
+
+            var attemptId = await ResolveAttemptIdAsync(user.Id);
+            lock (state.LockObj)
+            {
+                if (attemptId.HasValue)
+                    state.AttemptIdByUser[user.Id] = attemptId.Value;
+            }
 
             await BroadcastToRoomAsync(room, new { type = "user_joined", user });
-
             var allUsers = state.Users.Values.ToList();
             await BroadcastToRoomAsync(room, new { type = "room_users", users = allUsers });
         }
@@ -113,12 +281,10 @@ namespace Quizback.Aplication.Services
             }
             catch (Exception ex)
             {
-                // Ako serializacija padne, loguj i abortiraj send
                 Console.WriteLine($"[RoomService] Failed to serialize payload for broadcast: {ex}");
                 return;
             }
 
-            // DEBUG: loguj šta se šalje (privremeno)
             try
             {
                 Console.WriteLine($"[RoomService] BROADCAST to room={room}: {json}");
@@ -165,9 +331,6 @@ namespace Quizback.Aplication.Services
             }
         }
 
-        // -------------------
-        // "Prebaci" metode (rade sa socket-ovima)
-        // -------------------
         public Task MarkSwitchAsync(string room, WebSocket socket)
         {
             var state = _rooms.GetOrAdd(room, _ => new RoomState());
@@ -213,9 +376,6 @@ namespace Quizback.Aplication.Services
             return Task.CompletedTask;
         }
 
-        /// <summary>
-        /// Resetuje fastest indikator za sobu (poziva se prilikom prelaska na sledece pitanje)
-        /// </summary>
         public Task ResetFastestForRoomAsync(string room)
         {
             if (_rooms.TryGetValue(room, out var state))
@@ -226,17 +386,12 @@ namespace Quizback.Aplication.Services
                     state.FastestUserId = null;
                 }
 
-                // obavesti klijente da resetuju indikator
                 return BroadcastToRoomAsync(room, new { type = "fastest_reset", text = "Fastest indikator resetovan" });
             }
 
             return Task.CompletedTask;
         }
 
-        /// <summary>
-        /// Pokušaj da postaviš ovog socket-a kao FIRST switcher za trenutnu rundu.
-        /// Vraća true ako si postavljen kao prvi, false ako već postoji prvi.
-        /// </summary>
         public Task<bool> TrySetFirstSwitcherAsync(string room, WebSocket socket)
         {
             if (!_rooms.TryGetValue(room, out var state)) return Task.FromResult(false);
@@ -259,22 +414,24 @@ namespace Quizback.Aplication.Services
             }
         }
 
-        /// <summary>
-        /// Ovo je metoda koja se poziva kada dobijemo 'score' od klijenta i odgovor je tacan.
-        /// Pokuša da atomično dodeli fastest bonus u bazi i nakon toga broadcastuje autoritativni score_update.
-        /// Samo prvi uspešan poziv za dati questionId će promeniti DB.
-        /// VRAĆA: true ako je korisnikov odgovor za taj question pravilno označen (IsCorrect = 1)
-        /// </summary>
-        public async Task<bool> ProcessAnswerAsync(string room, WebSocket socket, RoomUserDto user, int? questionId = null, int? attemptId = null)
+        // -------------------- The big one: ProcessAnswerAsync --------------------
+
+        public async Task<bool> ProcessAnswerAsync(
+    string room,
+    WebSocket socket,
+    RoomUserDto user,
+    int? questionId = null,
+    int? attemptId = null)
         {
+            // --- guards & context ---
             if (!_rooms.TryGetValue(room, out var state)) return false;
-            if (!state.Users.TryGetValue(socket, out var roomUser)) return false;
+            if (!state.Users.TryGetValue(socket, out var _)) return false;
             if (user == null) return false;
 
             if (questionId == null) questionId = state.CurrentQuestionId;
             if (questionId == null)
             {
-                Console.WriteLine($"[RoomService] ProcessAnswerAsync: no questionId available for user {user.Username} (id={user.Id}) in room {room}");
+                Console.WriteLine($"[RoomService] ProcessAnswerAsync: no questionId for user {user.Username}({user.Id}) room={room}");
                 return false;
             }
 
@@ -283,27 +440,17 @@ namespace Quizback.Aplication.Services
 
             bool wasCorrect = false;
             int awardedRows = 0;
+            int? resolvedAttemptId = attemptId;
 
             using var scope = _scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            Console.WriteLine($"!!!!! UPADLJIVO !!!!! [RoomService] ProcessAnswerAsync START: room={room} questionId={qid} attemptId={(attemptId?.ToString() ?? "(null)")} user={user.Username}({userId}) socketHash={socket.GetHashCode()} time={DateTime.UtcNow:O}");
+            Console.WriteLine($"[RoomService] ProcessAnswerAsync START room={room} q={qid} attempt={(attemptId?.ToString() ?? "(null)")} user={user.Username}({userId}) time={DateTime.UtcNow:O}");
 
-            int? resolvedAttemptId = attemptId;
-
-            // 1) Find answer and correctness (non-throwing)
+            // --- 1) Resolve attempt & correctness (non-throwing) ---
             try
             {
-                if (attemptId != null)
-                {
-                    var ans = await db.AttemptAnswers.FirstOrDefaultAsync(x => x.AttemptId == attemptId.Value && x.QuestionId == qid);
-                    if (ans != null)
-                    {
-                        wasCorrect = ans.IsCorrect;
-                        Console.WriteLine($"[RoomService] Found AttemptAnswer id={ans.Id} attemptId={ans.AttemptId} isCorrect={ans.IsCorrect} isFastest={ans.IsFastest} points={ans.PointsAwarded}");
-                    }
-                }
-                else
+                if (resolvedAttemptId == null)
                 {
                     var attemptModel = await db.QuizAttempts
                         .Where(a => a.UserId == userId && !a.IsCompleted)
@@ -311,174 +458,209 @@ namespace Quizback.Aplication.Services
                         .FirstOrDefaultAsync();
 
                     if (attemptModel != null)
-                    {
                         resolvedAttemptId = attemptModel.Id;
-                        var ans = await db.AttemptAnswers.FirstOrDefaultAsync(x => x.AttemptId == attemptModel.Id && x.QuestionId == qid);
-                        if (ans != null)
-                        {
-                            wasCorrect = ans.IsCorrect;
-                            Console.WriteLine($"[RoomService] Found AttemptAnswer id={ans.Id} attemptId={ans.AttemptId} isCorrect={ans.IsCorrect} isFastest={ans.IsFastest} points={ans.PointsAwarded}");
-                        }
+                }
+
+                if (resolvedAttemptId != null)
+                {
+                    var ans = await db.AttemptAnswers
+                        .FirstOrDefaultAsync(x => x.AttemptId == resolvedAttemptId.Value && x.QuestionId == qid);
+
+                    if (ans != null)
+                    {
+                        wasCorrect = ans.IsCorrect;
+                        Console.WriteLine($"[RoomService] Answer id={ans.Id} attempt={ans.AttemptId} correct={ans.IsCorrect} fastest={ans.IsFastest} points={ans.PointsAwarded}");
+                    }
+
+                    // remember attempt mapping for flush-at-finish
+                    lock (state.LockObj)
+                    {
+                        state.AttemptIdByUser[userId] = resolvedAttemptId.Value;
                     }
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[RoomService] Exception while checking correctness: {ex}");
+                Console.WriteLine($"[RoomService] Exception resolving attempt/correctness: {ex}");
             }
 
-            // 2) If correct -> attempt to award fastest (transactional)
+            // --- 2) If correct, try to award 'fastest' exactly once per question (room-level lock) ---
             if (wasCorrect)
             {
-                const int maxAttempts = 6;
-                var delayMs = 5;
-
-                for (int attempt = 0; attempt < maxAttempts; attempt++)
+                bool fastestAlreadyAwarded;
+                lock (state.LockObj)
                 {
-                    try
+                    fastestAlreadyAwarded = (state.FastestAwardedForQuestionId == qid);
+                }
+
+                if (!fastestAlreadyAwarded)
+                {
+                    const int maxAttempts = 6;
+                    var delayMs = 5;
+
+                    for (int i = 0; i < maxAttempts; i++)
                     {
-                        using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+                        try
+                        {
+                            using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 
-                        if (resolvedAttemptId != null)
-                        {
-                            var aid = resolvedAttemptId.Value;
-                            awardedRows = await db.Database.ExecuteSqlInterpolatedAsync($@"
-UPDATE aa WITH (UPDLOCK, HOLDLOCK)
-SET aa.IsFastest = 1,
-    aa.PointsAwarded = (CASE WHEN aa.IsCorrect = 1 THEN 1 ELSE 0 END) + 1
-FROM dbo.AttemptAnswers aa
-WHERE aa.AttemptId = {aid}
-  AND aa.QuestionId = {qid}
-  AND aa.IsCorrect = 1
-  AND aa.IsFastest = 0;");
-                        }
-                        else
-                        {
-                            awardedRows = await db.Database.ExecuteSqlInterpolatedAsync($@"
-UPDATE aa WITH (UPDLOCK, HOLDLOCK)
-SET aa.IsFastest = 1,
-    aa.PointsAwarded = (CASE WHEN aa.IsCorrect = 1 THEN 1 ELSE 0 END) + 1
-FROM dbo.AttemptAnswers aa
-INNER JOIN dbo.QuizAttempts a ON aa.AttemptId = a.Id
-WHERE a.UserId = {userId}
-  AND aa.QuestionId = {qid}
-  AND aa.IsCorrect = 1
-  AND aa.IsFastest = 0;");
-                        }
+                            if (resolvedAttemptId != null)
+                            {
+                                var aid = resolvedAttemptId.Value;
+                                awardedRows = await db.Database.ExecuteSqlInterpolatedAsync($@"
+UPDATE public.""AttemptAnswers"" AS aa
+SET ""IsFastest"" = TRUE,
+    ""PointsAwarded"" = (CASE WHEN aa.""IsCorrect"" THEN 1 ELSE 0 END) + 1
+WHERE aa.""AttemptId"" = {aid}
+  AND aa.""QuestionId"" = {qid}
+  AND aa.""IsCorrect"" = TRUE
+  AND aa.""IsFastest"" = FALSE;");
+                            }
+                            else
+                            {
+                                // Fallback by userId (rarer path)
+                                awardedRows = await db.Database.ExecuteSqlInterpolatedAsync($@"
+UPDATE public.""AttemptAnswers"" AS aa
+SET ""IsFastest"" = TRUE,
+    ""PointsAwarded"" = (CASE WHEN aa.""IsCorrect"" THEN 1 ELSE 0 END) + 1
+FROM public.""QuizAttempts"" AS a
+WHERE a.""Id"" = aa.""AttemptId""
+  AND a.""UserId"" = {userId}
+  AND aa.""QuestionId"" = {qid}
+  AND aa.""IsCorrect"" = TRUE
+  AND aa.""IsFastest"" = FALSE;");
+                            }
 
-                        if (awardedRows > 0)
-                        {
-                            await tx.CommitAsync();
-                            break;
-                        }
-                        else
-                        {
+                            if (awardedRows > 0)
+                            {
+                                await tx.CommitAsync();
+
+                                // Mark in memory so nobody else in this room can get fastest for this question.
+                                lock (state.LockObj)
+                                {
+                                    state.FastestAwardedForQuestionId = qid;
+                                    state.FastestUserId = userId.ToString();
+                                }
+                                break;
+                            }
+
                             await tx.RollbackAsync();
                             await Task.Delay(delayMs);
                             delayMs = Math.Min(delayMs * 2, 1000);
                         }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"[RoomService] fastest award attempt failed (try {i + 1}): {ex.Message}");
+                            awardedRows = 0;
+                            await Task.Delay(Math.Min(200 * (i + 1), 1000));
+                        }
                     }
-                    catch
-                    {
-                        awardedRows = 0;
-                        await Task.Delay(Math.Min(200 * (attempt + 1), 1000));
-                    }
+                }
+                else
+                {
+                    // Someone already got fastest for this question in this room.
+                    awardedRows = 0;
                 }
             }
 
             var awarded = awardedRows > 0;
-            Console.WriteLine($"[RoomService] ProcessAnswerAsync: fastest UPDATE rows={awardedRows} for question={qid} user={user.Username} (id={userId}) attemptId={(resolvedAttemptId?.ToString() ?? "(null)")}. awarded={awarded}");
+            Console.WriteLine($"[RoomService] Fastest UPDATE rows={awardedRows} q={qid} user={user.Username}({userId}) attempt={(resolvedAttemptId?.ToString() ?? "(null)")} awarded={awarded}");
 
-            // 3) Recompute PointsAwarded for this question
+            // --- 3) Recompute PointsAwarded for (attempt, question) to keep row consistent ---
             try
             {
                 if (resolvedAttemptId != null)
                 {
                     await db.Database.ExecuteSqlInterpolatedAsync($@"
-UPDATE aa
-SET aa.PointsAwarded = 
-    (CASE WHEN aa.IsCorrect = 1 THEN 1 ELSE 0 END)
-  + (CASE WHEN aa.IsFastest = 1 THEN 1 ELSE 0 END)
-FROM dbo.AttemptAnswers aa
-WHERE aa.AttemptId = {resolvedAttemptId} AND aa.QuestionId = {qid};");
+UPDATE public.""AttemptAnswers"" AS aa
+SET ""PointsAwarded"" =
+    (CASE WHEN aa.""IsCorrect"" THEN 1 ELSE 0 END) +
+    (CASE WHEN aa.""IsFastest"" THEN 1 ELSE 0 END)
+WHERE aa.""AttemptId"" = {resolvedAttemptId}
+  AND aa.""QuestionId"" = {qid};");
                 }
                 else
                 {
                     await db.Database.ExecuteSqlInterpolatedAsync($@"
-UPDATE aa
-SET aa.PointsAwarded = 
-    (CASE WHEN aa.IsCorrect = 1 THEN 1 ELSE 0 END)
-  + (CASE WHEN aa.IsFastest = 1 THEN 1 ELSE 0 END)
-FROM dbo.AttemptAnswers aa
-INNER JOIN dbo.QuizAttempts a ON aa.AttemptId = a.Id
-WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
+UPDATE public.""AttemptAnswers"" AS aa
+SET ""PointsAwarded"" =
+    (CASE WHEN aa.""IsCorrect"" THEN 1 ELSE 0 END) +
+    (CASE WHEN aa.""IsFastest"" THEN 1 ELSE 0 END)
+FROM public.""QuizAttempts"" AS a
+WHERE a.""Id"" = aa.""AttemptId""
+  AND a.""UserId"" = {userId}
+  AND aa.""QuestionId"" = {qid};");
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[RoomService] Exception while recomputing PointsAwarded: {ex}");
+                Console.WriteLine($"[RoomService] Recompute PointsAwarded failed: {ex}");
             }
 
-            // 4) Recompute totalPoints & percentage for attempt
-            decimal totalPoints = 0m;
-            double percentage = 0.0;
+            // --- 4) Update in-memory scoreboard (single source of truth during play) ---
+            decimal memScore;
+            int memCorrect;
+            lock (state.LockObj)
+            {
+                if (!state.Scores.TryGetValue(userId, out var se))
+                {
+                    se = new RoomService.ScoreEntry { UserId = userId, Score = 0, Correct = 0 };
+                    state.Scores[userId] = se;
+                }
 
-            QuizAttempt? attemptEntity = null;
+                if (wasCorrect) { se.Correct += 1; se.Score += 1; } // base point
+                if (awarded) { se.Score += 1; }                     // fastest bonus
 
+                memScore = se.Score;
+                memCorrect = se.Correct;
+            }
+
+            // --- 5) Persist attempt totals in DB via aggregation (authoritative) ---
             if (resolvedAttemptId != null)
             {
-                attemptEntity = await db.QuizAttempts
-                    .Include(a => a.AttemptAnswers)
-                    .FirstOrDefaultAsync(a => a.Id == resolvedAttemptId.Value);
-            }
-            else
-            {
-                attemptEntity = await db.QuizAttempts
-                    .Include(a => a.AttemptAnswers)
-                    .Where(a => a.UserId == userId && !a.IsCompleted)
-                    .OrderByDescending(a => a.StartTime)
-                    .FirstOrDefaultAsync();
-            }
-
-            if (attemptEntity != null)
-            {
-                await db.Entry(attemptEntity).Collection(a => a.AttemptAnswers).LoadAsync();
-
-                totalPoints = attemptEntity.AttemptAnswers.Sum(x => x.PointsAwarded);
-                if (attemptEntity.TotalQuestions > 0)
-                    percentage = (double)totalPoints / attemptEntity.TotalQuestions * 100.0;
-
-                // --- SAVE authoritative values into DB ---
-                attemptEntity.Score = totalPoints;
-                attemptEntity.CorrectAnswers = attemptEntity.AttemptAnswers.Count(x => x.IsCorrect);
-                attemptEntity.Percentage = percentage;
-
-                await db.SaveChangesAsync();
-                Console.WriteLine($"[RoomService] Persisted QuizAttempt.Id={attemptEntity.Id} Score={attemptEntity.Score} CorrectAnswers={attemptEntity.CorrectAnswers}");
+                var aid = resolvedAttemptId.Value;
+                try
+                {
+                    await db.Database.ExecuteSqlInterpolatedAsync($@"
+UPDATE public.""QuizAttempts"" AS a
+SET ""Score"" = COALESCE(sub.total_points, 0),
+    ""CorrectAnswers"" = COALESCE(sub.correct_cnt, 0),
+    ""Percentage"" = CASE
+        WHEN a.""TotalQuestions"" > 0
+        THEN (COALESCE(sub.total_points, 0) / a.""TotalQuestions"") * 100.0
+        ELSE 0
+    END
+FROM (
+    SELECT ""AttemptId"",
+           SUM(""PointsAwarded"")::numeric AS total_points,
+           SUM(CASE WHEN ""IsCorrect"" THEN 1 ELSE 0 END)::int AS correct_cnt
+    FROM public.""AttemptAnswers""
+    WHERE ""AttemptId"" = {aid}
+    GROUP BY ""AttemptId""
+) AS sub
+WHERE a.""Id"" = sub.""AttemptId"";");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[RoomService] Aggregate UPDATE of QuizAttempt failed: {ex}");
+                }
             }
 
-            // 5) Broadcast score_update
+            // --- 6) Broadcast updates ---
             var payload = new
             {
                 type = "score_update",
                 user = new { id = userId, username = user.Username },
-                score = totalPoints,
-                percentage,
-                questionId = questionId,
+                score = memScore,
+                // percentage is exact in DB; clients will be kept in sync via scoreboard_update
+                percentage = 0.0,
+                questionId = qid,
                 attemptId = resolvedAttemptId
             };
-
             await BroadcastToRoomAsync(room, payload);
 
-            // 6) If fastest awarded, broadcast fastest_awarded
             if (awarded)
             {
-                lock (state.LockObj)
-                {
-                    state.FastestAwardedForQuestionId = qid;
-                    state.FastestUserId = userId.ToString();
-                }
-
                 var awardPayload = new
                 {
                     type = "fastest_awarded",
@@ -489,24 +671,20 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
                 await BroadcastToRoomAsync(room, awardPayload);
             }
 
-            // 7) Broadcast updated scoreboard snapshot
+            // Also broadcast a fresh scoreboard snapshot
             try
             {
                 await BroadcastScoreboardForRoomAsync(room);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[RoomService] Failed to broadcast scoreboard for room={room}: {ex}");
+                Console.WriteLine($"[RoomService] Failed to broadcast scoreboard: {ex}");
             }
 
             return wasCorrect;
         }
 
 
-        /// <summary>
-        /// Original method used for awarding on switch; now returns whether this user's answer is correct.
-        /// It reuses ProcessAnswerAsync which performs DB atomic award and broadcasts.
-        /// </summary>
         public async Task<bool> MarkSwitchAndMaybeAwardFastestAsync(string room, WebSocket socket, int? questionId = null, int? attemptId = null)
         {
             if (!_rooms.TryGetValue(room, out var state)) return false;
@@ -517,12 +695,10 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
             if (questionId == null) questionId = state.CurrentQuestionId;
             if (questionId == null) return false;
 
-            // Reuse ProcessAnswerAsync which checks correctness and tries awarding atomically.
             var wasCorrect = await ProcessAnswerAsync(room, socket, user, questionId, attemptId);
             return wasCorrect;
         }
 
-        // --- NEW: broadcast authoritative scoreboard snapshot for a room
         public async Task BroadcastScoreboardForRoomAsync(string room)
         {
             if (!_rooms.TryGetValue(room, out var state)) return;
@@ -535,13 +711,11 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
                 using var scope = _scopeFactory.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-                // učitaj sve pokušaje za te korisnike i odgovore (malo širi SELECT, pa grupujemo u memoriji)
                 var attempts = await db.QuizAttempts
                     .Where(a => userIds.Contains(a.UserId))
                     .Include(a => a.AttemptAnswers)
                     .ToListAsync();
 
-                // za svakog user-a izaberemo najnoviji pokušaj (StartTime ili CreatedAt)
                 var latestPerUser = attempts
                     .GroupBy(a => a.UserId)
                     .Select(g => g
@@ -549,7 +723,6 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
                         .First())
                     .ToList();
 
-                // mapa userId -> username iz memorije (fallback na prazno)
                 var usernameMap = state.Users.Values.ToDictionary(u => u.Id, u => u.Username ?? string.Empty);
 
                 var scoreboard = latestPerUser
@@ -578,7 +751,6 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
                     scoreboard
                 };
 
-                // DEBUG: log payload
                 try
                 {
                     var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
@@ -594,7 +766,8 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
             }
         }
 
-        // --- DB operations: create/get/getAll using IServiceScopeFactory ---
+        // -------------------- CRUD for rooms --------------------
+
         public async Task<RoomResponse> CreateAsync(CreateRoomRequest dto, int? performingUserId = null)
         {
             using var scope = _scopeFactory.CreateScope();
@@ -610,7 +783,15 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
             };
 
             db.Rooms.Add(model);
-            await db.SaveChangesAsync();
+
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                throw;
+            }
 
             return new RoomResponse
             {
@@ -662,9 +843,10 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
             return list.AsReadOnly();
         }
 
+        // -------------------- Finished-state tracking --------------------
+
         private readonly ConcurrentDictionary<string, HashSet<WebSocket>> _finishedSockets = new();
 
-        // Obeležavanje socket-a kao završenog
         public Task MarkFinishedAsync(string room, WebSocket socket)
         {
             var finishedSet = _finishedSockets.GetOrAdd(room, _ => new HashSet<WebSocket>());
@@ -676,7 +858,6 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
             return Task.CompletedTask;
         }
 
-        // Provera da li su svi u sobi završili
         public Task<bool> AllFinishedAsync(string room)
         {
             if (!_rooms.TryGetValue(room, out var state)) return Task.FromResult(false);
@@ -689,7 +870,6 @@ WHERE a.UserId = {userId} AND aa.QuestionId = {qid};");
             }
         }
 
-        // Resetovanje finished state za sobu (npr. posle sledećeg pitanja)
         public Task ResetFinishedAsync(string room)
         {
             _finishedSockets.TryRemove(room, out _);

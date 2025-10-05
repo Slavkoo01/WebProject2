@@ -93,11 +93,34 @@ namespace Quizback.Aplication.Multiplayer
                         Console.WriteLine($"[WS] message from socketHash={socket.GetHashCode()} room={room} text={text}");
                         await _roomService.BroadcastToRoomAsync(room, payload);
                     }
+                    else if (type == "finish")
+                    {
+                        var room = root.GetProperty("room").GetString() ?? "default";
+                        RoomUserDto user = null;
+                        if (root.TryGetProperty("user", out var uEl))
+                            user = JsonSerializer.Deserialize<RoomUserDto>(uEl.GetRawText(), jsonOptions);
+
+                        if (user != null)
+                        {
+                            await _roomService.MarkFinishedAsync(room, socket);
+                            await _roomService.FlushUserScoreToDbAsync(room, user.Id);   // <-- per-user flush
+
+                            if (await _roomService.AllFinishedAsync(room))
+                            {
+                                await _roomService.FlushScoresToDbAsync(room);           // <-- whole room flush (idempotent)
+                                await _roomService.ResetFinishedAsync(room);
+                                await _roomService.ResetRoomScoresAsync(room);           // optional: prep for next game
+                            }
+                        }
+                    }
+
                     else if (type == "switch")
                     {
                         var room = root.GetProperty("room").GetString() ?? "default";
                         var userEl = root.GetProperty("user");
                         var user = JsonSerializer.Deserialize<RoomUserDto>(userEl.GetRawText(), jsonOptions) ?? new RoomUserDto();
+
+
 
                         Console.WriteLine($"[WS] SWITCH from user {user.Username} (id={user.Id}) socketHash={socket.GetHashCode()} in room '{room}' at {DateTime.UtcNow:O}");
 
@@ -119,8 +142,15 @@ namespace Quizback.Aplication.Multiplayer
 
                         try
                         {
-                            isFirstSwitcher = await _roomService.TrySetFirstSwitcherAsync(room, socket);
-
+                            if (questionId.HasValue && attemptId.HasValue)
+                            {
+                                isFirstSwitcher = await _roomService.TrySetFirstSwitcherAsync(room, questionId.Value, attemptId.Value);
+                            }
+                            else
+                            {
+                                // fallback for older clients
+                                isFirstSwitcher = await _roomService.TrySetFirstSwitcherAsync(room, questionId ?? -1, 0);
+                            }
                             // IMPORTANT: Only the first switcher should trigger the award attempt.
                             if (isFirstSwitcher)
                             {

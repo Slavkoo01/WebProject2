@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Quizback.Aplication.DTOs.Multiplayer;
 using Quizback.Aplication.DTOs.Quiz;
 using Quizback.Aplication.Services.Interfaces;
+using Quizback.Infrastructure.AppDbContext;
 using System.Security.Claims;
-using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Quizback.Controllers
 {
@@ -14,10 +16,12 @@ namespace Quizback.Controllers
     public class QuizAttemptController : ControllerBase
     {
         private readonly IQuizAttemptService _svc;
+        private readonly AppDbContext _db;
 
-        public QuizAttemptController(IQuizAttemptService svc)
+        public QuizAttemptController(IQuizAttemptService svc, AppDbContext db)
         {
             _svc = svc;
+            _db = db;
         }
 
         private int CurrentUserId()
@@ -70,6 +74,12 @@ namespace Quizback.Controllers
         {
             var userId = CurrentUserId();
             var res = await _svc.FinishAttemptAsync(req, userId);
+
+            await _db.Database.ExecuteSqlRawAsync(@"
+            UPDATE public.""AttemptAnswers""
+            SET ""IsFastest"" = FALSE
+            WHERE ""IsFastest"" = TRUE;");
+
             return Ok(res);
         }
 
