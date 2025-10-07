@@ -77,8 +77,13 @@ export default function Layout({ children }) {
                       component={RouterLink}
                       to="/createroom"
                       size="small"
-                      variant="text"
-                      color="success"
+                      variant="contained"
+                      sx={{
+                        bgcolor: '#199c47ff',        // accent-green
+                        color: '#FFFFFF',          // text-main
+                        textTransform: 'none',
+                        '&:hover': { bgcolor: '#127235' }, // a bit darker on hover
+                      }}
                     >
                       Create Room
                     </Button>

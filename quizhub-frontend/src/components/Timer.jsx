@@ -5,13 +5,11 @@ import api from "../api/axios";
 function parseToSeconds(raw) {
   if (raw == null) return null;
   if (typeof raw === "number" && !Number.isNaN(raw)) {
-    // treat large numbers as ms (heuristic): >100000 -> ms
     if (raw > 100000) return Math.floor(raw / 1000);
     return Math.floor(raw);
   }
   if (typeof raw === "string") {
     const s = raw.trim();
-    // HH:mm:ss or mm:ss
     if (/^\d{1,2}:\d{2}:\d{2}$/.test(s)) {
       const [h, m, sec] = s.split(":").map(Number);
       return h * 3600 + m * 60 + sec;
@@ -20,7 +18,6 @@ function parseToSeconds(raw) {
       const [m, sec] = s.split(":").map(Number);
       return m * 60 + sec;
     }
-    // plain number string
     const n = Number(s);
     if (!Number.isNaN(n)) {
       if (n > 100000) return Math.floor(n / 1000);
@@ -54,7 +51,6 @@ export default function Timer({
 
   useEffect(() => {
     if (remaining == null) return;
-    // clear if already running
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -78,25 +74,21 @@ export default function Timer({
         intervalRef.current = null;
       }
     };
-  }, [remaining !== null]); // restart effect when remaining becomes non-null
+  }, [remaining !== null]);
 
   useEffect(() => {
     if (remaining === 0 && !expiredRef.current) {
       expiredRef.current = true;
-
       (async () => {
         try {
           if (typeof onExpire === "function") {
             await onExpire();
             return;
           }
-
-          // fallback: try to finish attempt using attemptId + authHeader
           if (!attemptId || !authHeader) {
             console.warn("Timer expired but no onExpire and missing attemptId/authHeader fallback.");
             return;
           }
-
           await api.post(
             "/QuizAttempt/finish",
             { attemptId, AttemptId: attemptId },
@@ -107,12 +99,10 @@ export default function Timer({
         }
       })();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining]);
 
   if (remaining == null) return null;
 
-  // Format HH:MM:SS if >= 3600 else MM:SS
   function format(sec) {
     const s = Math.max(0, Math.floor(Number(sec) || 0));
     const hh = Math.floor(s / 3600);
@@ -125,26 +115,31 @@ export default function Timer({
     return hh > 0 ? `${hh.toString().padStart(2, "0")}:${mm}:${ss}` : `${mm}:${ss}`;
   }
 
-  // color warning when low
   const low = remaining <= 30;
-  const warnBg = low ? "#fff1f0" : "#ffffff";
-  const border = low ? "1px solid rgba(220, 38, 38, 0.12)" : "1px solid rgba(0,0,0,0.06)";
-  const textColor = low ? "#dc2626" : "inherit";
+
+  // 🎨 Dark theme styling
+  const cardBg = low ? "#3A1E1E" : "#2A2A2A"; // dark red tint when low
+  const textColor = low ? "#FF5C5C" : "#FFFFFF";
+  const labelColor = "#A3A3A3"; // muted text
+  const borderColor = low ? "rgba(255, 92, 92, 0.4)" : "rgba(255,255,255,0.1)";
+  const glow = low ? "0 0 10px rgba(255, 92, 92, 0.3)" : "0 0 6px rgba(22, 136, 62, 0.3)";
 
   return (
     <Box aria-live="polite" sx={{ position: "fixed", top: 16, right: 16, zIndex: 2000 }}>
       <Paper
-        elevation={3}
+        elevation={6}
         sx={{
-          p: 1,
-          minWidth: 100,
+          p: 1.2,
+          minWidth: 110,
           textAlign: "center",
-          bgcolor: warnBg,
-          border,
+          bgcolor: cardBg,
+          border: `1px solid ${borderColor}`,
+          boxShadow: glow,
+          borderRadius: "0.5rem",
         }}
       >
         {showLabel && (
-          <Typography variant="caption" sx={{ display: "block", color: "#6b7280" }}>
+          <Typography variant="caption" sx={{ display: "block", color: labelColor }}>
             Preostalo
           </Typography>
         )}

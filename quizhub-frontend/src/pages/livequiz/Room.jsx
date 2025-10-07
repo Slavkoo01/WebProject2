@@ -71,12 +71,9 @@ export default function RoomPage() {
   const [tick, setTick] = useState(0);
   const [nextPending, setNextPending] = useState(false);
 
-  // Prefer env if present; fallback to host:5009
-  const wsUrl =
-    import.meta.env.VITE_WS_URL ??
-    `${window.location.protocol === "https:" ? "wss" : "ws"}://${
-      window.location.hostname
-    }:5009/ws`;
+  const wsUrl = `${window.location.protocol === "https:" ? "wss" : "ws"}://${
+    window.location.hostname
+  }:5009/ws`;
 
   const {
     user,
@@ -87,7 +84,6 @@ export default function RoomPage() {
     sendSwitch,
     sendMessage,
     sendScoreUpdate,
-    sendFinish, // <-- added
     subscribe,
   } = useRoomSocket({ roomId, wsUrl });
 
@@ -105,7 +101,6 @@ export default function RoomPage() {
         if (!mounted) return;
         setRoom(payload);
       } catch (err) {
-        console.error(err);
         setRoomError("Cannot load room (check console)");
       } finally {
         if (mounted) setLoadingRoom(false);
@@ -168,7 +163,9 @@ export default function RoomPage() {
   // -------------------- LOAD QUESTIONS --------------------
   const quizStartTime = room?.startAt ? parseUtcIso(room.startAt) : null;
   const hasStartTime = !!quizStartTime;
-  const startedByTime = hasStartTime ? quizStartTime.getTime() <= Date.now() : true;
+  const startedByTime = hasStartTime
+    ? quizStartTime.getTime() <= Date.now()
+    : true;
   const enoughPlayers = (users?.length ?? 0) >= 2;
   const quizReadyToStart = startedByTime && enoughPlayers;
 
@@ -189,7 +186,6 @@ export default function RoomPage() {
         list.forEach((q) => (initial[q.id] = { selected: [], text: "" }));
         setAnswers(initial);
       } catch (err) {
-        console.error(err);
         setQuestionsError("Cannot fetch questions (check console)");
       } finally {
         setLoadingQuestions(false);
@@ -197,7 +193,7 @@ export default function RoomPage() {
     }
     if (quizReadyToStart && questions.length === 0 && !loadingQuestions)
       loadQuestions();
-  }, [quizReadyToStart, room?.quizId, loadingQuestions, tick, users.length, questions.length]);
+  }, [quizReadyToStart, room?.quizId, loadingQuestions, tick, users.length]);
 
   // -------------------- AUTO-START ATTEMPT --------------------
   useEffect(() => {
@@ -212,8 +208,7 @@ export default function RoomPage() {
         if (payload)
           setAttemptId(Number(payload.attemptId ?? payload.AttemptId ?? null));
       } catch (e) {
-        // ignore (could already exist)
-        console.warn("[RoomPage] startAttempt warn:", e?.response?.data ?? e?.message ?? e);
+        // ignore
       }
     }
     if (quizReadyToStart && !attemptId && room?.quizId && connected && user)
@@ -362,7 +357,7 @@ export default function RoomPage() {
         submitResult?.percentage ??
         (totalPoints / totalQuestionsFromServer) * 100;
 
-      // Local optimistic update for your scoreboard card
+      // Local optimistic update
       setLocalScoreboard((prev) => {
         const uid = user?.id ?? 0;
         const entry = {
@@ -384,7 +379,7 @@ export default function RoomPage() {
         return next;
       });
 
-      // Briefly wait for server WS confirmations to arrive for this question
+      // Wait briefly for server award messages
       await new Promise((resolve) => {
         let settled = false;
         const to = setTimeout(() => {
@@ -439,7 +434,7 @@ export default function RoomPage() {
         });
       });
 
-      // Send WS score update (authoritative server also updates)
+      // Send WS score update
       if (typeof sendScoreUpdate === "function") {
         sendScoreUpdate(
           Number(totalPoints),
@@ -450,6 +445,7 @@ export default function RoomPage() {
       }
 
       const isLast = currentQIndex >= questions.length - 1;
+      console.log("NIGGERRRRRRR ", isLast);
       if (isLast) {
         const answersArray = [
           ...buildAnswersArrayForFinish(),
@@ -466,11 +462,12 @@ export default function RoomPage() {
         ];
 
         const finishPayload = { attemptId, answers: answersArray };
-
+        console.log("NIGGERRRRRRR ", finishPayload);
         const finishRes = await api.post("/QuizAttempt/finish", finishPayload, {
           headers: { ...authHeaders(), "Content-Type": "application/json" },
         });
         const finishResult = finishRes?.data?.data ?? finishRes?.data ?? null;
+        console.log("NIGGERRRRRRR ", finishResult);
 
         setQuizFinished(true);
 
@@ -490,21 +487,14 @@ export default function RoomPage() {
           else prev.push(entry);
           return [...prev].sort((a, b) => b.score - a.score);
         });
-
-        // 🔔 tell WS server we finished so it can flush room totals
-        if (typeof sendFinish === "function") {
-          sendFinish(attemptId ?? null);
-        }
       }
 
-      // Mark switch for this question (server decides first-switch & fastest)
       sendSwitch(question?.id ?? null, attemptId ? Number(attemptId) : null);
     } catch (e) {
       alert("Error submitting answer/finish. Check console.");
       console.error("[RoomPage] handleNext error", e);
     } finally {
-      // a small UX cooldown to avoid accidental double NEXT
-      setTimeout(() => setNextPending(false), 900);
+      setTimeout(() => setNextPending(false), 9000);
     }
   }, [
     connected,
@@ -515,7 +505,6 @@ export default function RoomPage() {
     sendScoreUpdate,
     sendSwitch,
     subscribe,
-    sendFinish,
     user,
   ]);
 
@@ -626,7 +615,7 @@ export default function RoomPage() {
 
           {quizReadyToStart && currentQuestion && (
             <Paper
-              sx={{ p: 2, border: "1px solid #eee", borderRadius: 2, mt: 2 }}
+              sx={{ p: 2, border: "1px solid #0080FF", borderRadius: 2, mt: 2 }}
             >
               <Typography variant="subtitle1" fontWeight={700}>
                 Question {currentQIndex + 1} of {questions.length}
@@ -699,8 +688,9 @@ export default function RoomPage() {
               sx={{
                 p: 2,
                 mt: 2,
-                background: "#f6fffa",
-                border: "1px solid #e6f7ea",
+                mb: 2,
+                background: "#2A2A2A",
+                border: "1px solid #444444",
               }}
             >
               <Typography fontWeight={700}>Quiz finished 🎉</Typography>
@@ -742,7 +732,7 @@ export default function RoomPage() {
                 users.map((u) => (
                   <Paper
                     key={`${u.id}-${u.username}`}
-                    sx={{ p: 1, background: "#fafafa" }}
+                    sx={{ p: 1, background: "#2A2A2A" }}
                   >
                     <Typography fontWeight={600}>
                       {u.username || "Guest"}{" "}
