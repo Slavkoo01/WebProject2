@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Quizback.Aplication.DTOs.Multiplayer;
-using Quizback.Aplication.Services.Interfaces;
+using Quizback.Infrastructure.AppDbContext;
 using System.Security.Claims;
 
 namespace Quizback.Controllers
@@ -11,39 +12,83 @@ namespace Quizback.Controllers
     [Authorize]
     public class RoomsController : ControllerBase
     {
-        private readonly IRoomService _roomService;
+        private readonly AppDbContext _db;
 
-        public RoomsController(IRoomService roomService)
+        public RoomsController(AppDbContext db)
         {
-            _roomService = roomService;
+            _db = db;
         }
 
+        // POST: api/rooms
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateRoomRequest dto)
         {
+            // If you need the performing user, you can still read it here:
             var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("sub")?.Value;
-            int? userId = null;
-            if (int.TryParse(idClaim, out var uid)) userId = uid;
+            int? userId = int.TryParse(idClaim, out var uid) ? uid : null; // currently unused
 
-            var created = await _roomService.CreateAsync(dto, userId);
+            var model = new Quizback.Domain.Entities.Multiplayer.Room
+            {
+                Name = dto.Name,
+                QuizId = dto.QuizId,
+                QuizTitle = dto.QuizTitle,
+                StartAt = dto.StartAt,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _db.Rooms.Add(model);
+            await _db.SaveChangesAsync();
+
+            var created = new RoomResponse
+            {
+                Id = model.Id,
+                Name = model.Name,
+                QuizId = model.QuizId,
+                QuizTitle = model.QuizTitle,
+                StartAt = model.StartAt,
+                CreatedAt = model.CreatedAt
+            };
+
             return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
         }
 
-        [HttpGet("{id}")]
+        // GET: api/rooms/{id}
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> Get(int id)
         {
-            var room = await _roomService.GetByIdAsync(id);
-            if (room == null) return NotFound();
+            var model = await _db.Rooms.FindAsync(id);
+            if (model == null) return NotFound();
+
+            var room = new RoomResponse
+            {
+                Id = model.Id,
+                Name = model.Name,
+                QuizId = model.QuizId,
+                QuizTitle = model.QuizTitle,
+                StartAt = model.StartAt,
+                CreatedAt = model.CreatedAt
+            };
+
             return Ok(room);
         }
 
+        // GET: api/rooms
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var rooms = await _roomService.GetAllAsync();
+            var rooms = await _db.Rooms
+                .Select(model => new RoomResponse
+                {
+                    Id = model.Id,
+                    Name = model.Name,
+                    QuizId = model.QuizId,
+                    QuizTitle = model.QuizTitle,
+                    StartAt = model.StartAt,
+                    CreatedAt = model.CreatedAt
+                })
+                .ToListAsync();
+
             return Ok(new { data = rooms, message = "Rooms retrieved successfully." });
         }
-
     }
 }
-
