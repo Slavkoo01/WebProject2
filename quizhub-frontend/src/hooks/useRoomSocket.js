@@ -40,14 +40,18 @@ export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
   const [me, setMe] = useState(null);
   const [users, setUsers] = useState([]);
   const [scoreboard, setScoreboard] = useState([]);
-
   const [lobby, setLobby] = useState({ ready: 0, total: 0, expected: expectedPlayers, started: false });
+
   const [question, setQuestion] = useState(null);
   const [index, setIndex] = useState(0);
   const [total, setTotal] = useState(0);
   const [waiting, setWaiting] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
-   const [myAttemptId, setMyAttemptId] = useState(null);
+  const [myAttemptId, setMyAttemptId] = useState(null);
+
+  // Timers: full map + derived "mine"
+  const [timers, setTimers] = useState({});   // { [userId]: remainingSeconds }
+  const [myRemaining, setMyRemaining] = useState(null);
 
   const log = useCallback((...a) => console.log("[useRoomSocket]", ...a), []);
 
@@ -81,17 +85,35 @@ export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
 
         switch (msg?.type) {
           case "room_snapshot": {
-            // Full resume on reconnect
             setUsers(Array.isArray(msg.users) ? msg.users.map(normalizeUser) : []);
             const sb = msg.scoreboard || [];
-            setScoreboard(sb.map(s => ({ userId: Number(s.userId)||0, username: s.username ?? "", score: Number(s.score)||0 }))
-                            .sort((a,b)=>b.score-a.score));
+            setScoreboard(
+              sb.map(s => ({
+                userId: Number(s.userId) || 0,
+                username: s.username ?? "",
+                score: Number(s.score) || 0,
+              })).sort((a, b) => b.score - a.score)
+            );
             setLobby({ ...(msg.lobby || {}), started: !!msg.started });
             setIndex(Number(msg.index) || 0);
             setTotal(Number(msg.total) || 0);
             setAtEnd(!!msg.atEnd);
             setQuestion(msg.question ?? null);
             setWaiting(!!msg.waiting);
+
+            // timers snapshot
+            if (Array.isArray(msg.timers)) {
+              const map = {};
+              for (const t of msg.timers) {
+                const uid = Number(t.userId);
+                if (!Number.isNaN(uid)) map[uid] = Number(t.remaining) || 0;
+              }
+              setTimers(map);
+            }
+            // optional direct myRemaining
+            if (typeof msg.myRemaining === "number") {
+              setMyRemaining(Number(msg.myRemaining));
+            }
             break;
           }
 
@@ -100,7 +122,9 @@ export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
             break;
 
           case "lobby_ready_update":
-            setLobby((l) => ({ ...l, ready: msg.ready ?? 0, total: msg.total ?? 0, expected: msg.expected ?? expectedPlayers }));
+            setLobby((l) => ({
+              ...l, ready: msg.ready ?? 0, total: msg.total ?? 0, expected: msg.expected ?? expectedPlayers
+            }));
             break;
 
           case "start":
@@ -108,6 +132,7 @@ export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
             setIndex(0);
             setTotal(Number(msg.total) || 0);
             setAtEnd(false);
+            if (typeof msg.timeLimitSeconds === "number") setMyRemaining(Number(msg.timeLimitSeconds));
             break;
 
           case "question":
@@ -130,9 +155,14 @@ export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
             break;
 
           case "scoreboard_update": {
-            const sb = msg.scoreboard || [];
-            setScoreboard(sb.map(s => ({ userId: Number(s.userId)||0, username: s.username ?? "", score: Number(s.score)||0 }))
-                            .sort((a,b)=>b.score-a.score));
+            const sb2 = msg.scoreboard || [];
+            setScoreboard(
+              sb2.map(s => ({
+                userId: Number(s.userId) || 0,
+                username: s.username ?? "",
+                score: Number(s.score) || 0,
+              })).sort((a, b) => b.score - a.score)
+            );
             break;
           }
 
@@ -142,8 +172,20 @@ export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
 
           case "finish":
             setAtEnd(true);
-             if (typeof msg.attemptId === "number" && msg.attemptId > 0) { setMyAttemptId(msg.attemptId); }
+            if (typeof msg.attemptId === "number" && msg.attemptId > 0) setMyAttemptId(msg.attemptId);
             break;
+
+          case "timer_update": {
+            if (Array.isArray(msg.players)) {
+              const map = {};
+              for (const p of msg.players) {
+                const uid = Number(p.userId);
+                if (!Number.isNaN(uid)) map[uid] = Number(p.remaining) || 0;
+              }
+              setTimers(map);
+            }
+            break;
+          }
 
           default:
             break;
@@ -167,7 +209,15 @@ export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
     };
   }, [wsUrl, room, expectedPlayers, log]);
 
-  // API
+  // Derive myRemaining from timers + me.id every time either changes
+  useEffect(() => {
+    const meId = Number(me?.id ?? 0);
+    if (meId && timers && Object.prototype.hasOwnProperty.call(timers, meId)) {
+      setMyRemaining(Number(timers[meId]) || 0);
+    }
+  }, [me?.id, timers]);
+
+  // API (unchanged, no timer responsibility here)
   function sendLobbyReady() {
     const ws = wsRef.current;
     if (!ws || ws.readyState !== WebSocket.OPEN) return false;
@@ -194,6 +244,7 @@ export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
   return {
     connected, me, users, scoreboard,
     lobby, question, index, total, waiting, atEnd, myAttemptId,
+    myRemaining, timers,
     sendLobbyReady, sendNext, sendFinish
   };
 }

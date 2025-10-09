@@ -1,11 +1,10 @@
-// pages/Room.jsx
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Box, Paper, Typography, Divider, Button, List, ListItem, FormControlLabel, Checkbox, Radio
 } from "@mui/material";
 import useRoomSocket from "../../hooks/useRoomSocket";
-
+import Timer from "../../components/Timer";
 
 export default function Room() {
   const { id } = useParams();
@@ -19,6 +18,7 @@ export default function Room() {
   const {
     connected, me, users, scoreboard,
     lobby, question, index, total, waiting, atEnd, myAttemptId,
+    myRemaining,
     sendLobbyReady, sendNext, sendFinish
   } = useRoomSocket({ roomId, wsUrl, expectedPlayers: 2 });
 
@@ -26,13 +26,12 @@ export default function Room() {
   const [selected, setSelected] = useState([]);
   const [text, setText] = useState("");
 
-  React.useEffect(() => {
-    if (myAttemptId) {
-      navigate(`/QuizAttempt/attempt/${myAttemptId}`);
-    }
+  useEffect(() => {
+    if (myAttemptId) navigate(`/QuizAttempt/attempt/${myAttemptId}`);
   }, [myAttemptId, navigate]);
+
   // reset local answer when question changes
-  React.useEffect(() => {
+  useEffect(() => {
     setSelected([]);
     setText("");
   }, [question?.id]);
@@ -62,12 +61,17 @@ export default function Room() {
   }
 
   function handleFinishClick() {
-    sendFinish(); // server persists & clears room state
+    sendFinish();
   }
 
-  // Simple layout: left scoreboard, right content
   return (
     <Box sx={{ maxWidth: 1100, mx: "auto", p: 2, display: "grid", gridTemplateColumns: "320px 1fr", gap: 2 }}>
+      {/* Server-driven timer for THIS player */}
+
+     {typeof myRemaining === "number" && myRemaining >= 0 && (
+        <Timer timeLimit={myRemaining} paused={waiting} showLabel />
+      )}
+
       {/* LEFT: Scoreboard & Lobby */}
       <Paper sx={{ p: 2 }}>
         <Typography variant="h6">Players</Typography>
@@ -76,7 +80,9 @@ export default function Room() {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {users?.map(u => (
             <Paper key={`${u.id}-${u.username}`} sx={{ p: 1, background: "#2A2A2A" }}>
-              <Typography fontWeight={600}>{u.username || "Guest"} {me && u.id === me.id ? <small>(you)</small> : null}</Typography>
+              <Typography fontWeight={600}>
+                {u.username || "Guest"} {me && u.id === me.id ? <small>(you)</small> : null}
+              </Typography>
               {u.email ? <Typography sx={{ fontSize: 12, color: "#aaa" }}>{u.email}</Typography> : null}
             </Paper>
           ))}
@@ -181,9 +187,6 @@ export default function Room() {
           <Paper sx={{ p: 2 }}><Typography>Waiting in lobby… Everyone must join and press “I’m ready”.</Typography></Paper>
         )}
       </Box>
-
-      {/* Optional global timer (use your per-user rules as needed) */}
-      {/* <Timer timeLimit={null} /> */}
     </Box>
   );
 }

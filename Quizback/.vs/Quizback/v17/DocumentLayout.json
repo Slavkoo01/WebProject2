@@ -3,64 +3,8 @@
   "WorkspaceRootPath": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\migrations\\20251009140850_removinguniqueconstraintfromattemptanswerisfastest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:migrations\\20251009140850_removinguniqueconstraintfromattemptanswerisfastest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\migrations\\appdbcontextmodelsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:migrations\\appdbcontextmodelsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\infrastructure\\appdbcontext\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:infrastructure\\appdbcontext\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\migrations\\20251002211253_initialcreate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:migrations\\20251002211253_initialcreate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\services\\roomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\services\\roomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\migrations\\20251009140850_removinguniqueconstraintfromattemptanswerisfastest.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:migrations\\20251009140850_removinguniqueconstraintfromattemptanswerisfastest.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\migrations\\20251008174453_isoccupied_roomentity.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:migrations\\20251008174453_isoccupied_roomentity.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\migrations\\20251002211253_initialcreate.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:migrations\\20251002211253_initialcreate.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\domain\\entities\\quiz\\quizattempt.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\entities\\quiz\\quizattempt.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\domain\\entities\\quiz\\attemptanswer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\entities\\quiz\\attemptanswer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\migrations\\20251008174453_isoccupied_roomentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:migrations\\20251008174453_isoccupied_roomentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\domain\\entities\\quiz\\quiz.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\entities\\quiz\\quiz.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\domain\\entities\\quiz\\question.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\entities\\quiz\\question.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\dtos\\multiplayer\\roomuserdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\dtos\\multiplayer\\roomuserdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\multiplayer\\websockethandler.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -74,213 +18,33 @@
       "DocumentGroups": [
         {
           "DockedWidth": 178,
-          "SelectedChildIndex": 6,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "RoomService.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
-              "RelativeDocumentMoniker": "Aplication\\Services\\RoomService.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
-              "RelativeToolTip": "Aplication\\Services\\RoomService.cs",
-              "ViewState": "AgIAAHUBAAAAAAAAAAAAwIcBAAAwAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-05T15:00:59.707Z",
-              "IsPinned": true,
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "20251008174453_IsOccupied_RoomEntity.Designer.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251008174453_IsOccupied_RoomEntity.Designer.cs",
-              "RelativeDocumentMoniker": "Migrations\\20251008174453_IsOccupied_RoomEntity.Designer.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251008174453_IsOccupied_RoomEntity.Designer.cs",
-              "RelativeToolTip": "Migrations\\20251008174453_IsOccupied_RoomEntity.Designer.cs",
-              "ViewState": "AgIAAHcAAAAAAAAAAAAwwIcAAAAqAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T14:25:05.7Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "20251002211253_InitialCreate.Designer.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251002211253_InitialCreate.Designer.cs",
-              "RelativeDocumentMoniker": "Migrations\\20251002211253_InitialCreate.Designer.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251002211253_InitialCreate.Designer.cs",
-              "RelativeToolTip": "Migrations\\20251002211253_InitialCreate.Designer.cs",
-              "ViewState": "AgIAAHQAAAAAAAAAAAAwwIQAAAAqAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T14:25:01.41Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "20251002211253_InitialCreate.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251002211253_InitialCreate.cs",
-              "RelativeDocumentMoniker": "Migrations\\20251002211253_InitialCreate.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251002211253_InitialCreate.cs",
-              "RelativeToolTip": "Migrations\\20251002211253_InitialCreate.cs",
-              "ViewState": "AgIAAMEAAAAAAAAAAAAwwNQAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T14:24:53.922Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "AttemptAnswer.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\AttemptAnswer.cs",
-              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\AttemptAnswer.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\AttemptAnswer.cs",
-              "RelativeToolTip": "Domain\\Entities\\Quiz\\AttemptAnswer.cs",
-              "ViewState": "AgIAAAQAAAAAAAAAAAA1wBAAAAArAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T14:22:43.354Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "AppDbContext.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\AppDbContext\\AppDbContext.cs",
-              "RelativeDocumentMoniker": "Infrastructure\\AppDbContext\\AppDbContext.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Infrastructure\\AppDbContext\\AppDbContext.cs*",
-              "RelativeToolTip": "Infrastructure\\AppDbContext\\AppDbContext.cs*",
-              "ViewState": "AgIAABEAAAAAAAAAAAA2wBoAAAA/AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T13:39:25.862Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.cs",
-              "RelativeDocumentMoniker": "Migrations\\20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.cs",
-              "RelativeToolTip": "Migrations\\20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.cs",
-              "ViewState": "AgIAAAIAAAAAAAAAAAAiwAwAAAAtAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T14:18:31.207Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "AppDbContextModelSnapshot.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\AppDbContextModelSnapshot.cs",
-              "RelativeDocumentMoniker": "Migrations\\AppDbContextModelSnapshot.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\AppDbContextModelSnapshot.cs",
-              "RelativeToolTip": "Migrations\\AppDbContextModelSnapshot.cs",
-              "ViewState": "AgIAAFYAAAAAAAAAAAAwwG8AAAAKAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T14:25:10.419Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.Designer.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.Designer.cs",
-              "RelativeDocumentMoniker": "Migrations\\20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.Designer.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.Designer.cs",
-              "RelativeToolTip": "Migrations\\20251009140850_RemovingUniqueConstraintFromAttemptAnswerIsFastest.Designer.cs",
-              "ViewState": "AgIAAHcAAAAAAAAAAAAwwIcAAAAqAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T14:25:08.521Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "20251008174453_IsOccupied_RoomEntity.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251008174453_IsOccupied_RoomEntity.cs",
-              "RelativeDocumentMoniker": "Migrations\\20251008174453_IsOccupied_RoomEntity.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Migrations\\20251008174453_IsOccupied_RoomEntity.cs",
-              "RelativeToolTip": "Migrations\\20251008174453_IsOccupied_RoomEntity.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T14:18:36.382Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 12,
-              "Title": "Question.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Question.cs",
-              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\Question.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Question.cs",
-              "RelativeToolTip": "Domain\\Entities\\Quiz\\Question.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAvAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T13:41:52.918Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "Quiz.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Quiz.cs",
-              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\Quiz.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\Quiz.cs",
-              "RelativeToolTip": "Domain\\Entities\\Quiz\\Quiz.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAuAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T13:40:54.226Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 14,
-              "Title": "QuizAttemptController.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizAttemptController.cs",
-              "RelativeDocumentMoniker": "Controllers\\QuizAttemptController.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizAttemptController.cs",
-              "RelativeToolTip": "Controllers\\QuizAttemptController.cs",
-              "ViewState": "AgIAAE8AAAAAAAAAAAAcwGEAAAAqAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-08T22:25:50.88Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "QuizAttempt.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\QuizAttempt.cs",
-              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\QuizAttempt.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\QuizAttempt.cs",
-              "RelativeToolTip": "Domain\\Entities\\Quiz\\QuizAttempt.cs",
-              "ViewState": "AgIAAA0AAAAAAAAAAAAcwBoAAAAyAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-08T20:38:11.771Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 13,
-              "Title": "RoomUserDto.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\DTOs\\Multiplayer\\RoomUserDto.cs",
-              "RelativeDocumentMoniker": "Aplication\\DTOs\\Multiplayer\\RoomUserDto.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\DTOs\\Multiplayer\\RoomUserDto.cs",
-              "RelativeToolTip": "Aplication\\DTOs\\Multiplayer\\RoomUserDto.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAEAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-08T18:12:43.736Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 15,
               "Title": "WebSocketHandler.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
               "RelativeDocumentMoniker": "Aplication\\Multiplayer\\WebSocketHandler.cs",
               "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
               "RelativeToolTip": "Aplication\\Multiplayer\\WebSocketHandler.cs",
-              "ViewState": "AgIAAFEAAAAAAAAAAAAAwGMAAAAgAAAAAAAAAA==",
+              "ViewState": "AgIAAE4AAAAAAAAAAAAAwGIAAAAgAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-05T15:29:58.239Z"
+              "WhenOpened": "2025-10-09T15:33:14.495Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "RoomService.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
+              "RelativeDocumentMoniker": "Aplication\\Services\\RoomService.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
+              "RelativeToolTip": "Aplication\\Services\\RoomService.cs",
+              "ViewState": "AgIAABQBAAAAAAAAAAAuwHcBAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-09T15:33:10.962Z",
+              "EditorCaption": ""
             }
           ]
         }

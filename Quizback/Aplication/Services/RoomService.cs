@@ -26,6 +26,11 @@ namespace Quizback.Aplication.Services
             public int Score { get; set; }
             public HashSet<int> CorrectQuestions { get; } = new();
             public int AttemptId { get; set; } = 0;
+            // TIMER (per-player)
+            public int RemainingSeconds { get; set; } = 0;   // mutable remaining time
+            public bool TimerRunning { get; set; } = false;  // running vs paused
+            public DateTime? LastResumedUtc { get; set; } = null; // when last resumed
+
         }
 
         private sealed class RoomState
@@ -43,6 +48,10 @@ namespace Quizback.Aplication.Services
 
             public List<AttemptAnswer> Answers { get; } = new();
             public Dictionary<int, int> FirstCorrectByQuestion { get; } = new(); // questionId -> userId
+
+            // TIMER (room-level)
+            public System.Threading.Timer? Ticker { get; set; } = null;  // 1Hz heartbeat
+            public bool Finishing { get; set; } = false;                 // guard FinishAsync reentry
 
             public object LockObj { get; } = new();
         }
@@ -192,7 +201,21 @@ namespace Quizback.Aplication.Services
                 await tx.CommitAsync();
             }
 
-            await BroadcastToRoomAsync(room, new { type = "start", total = st.TotalQuestions });
+            /*Timer*/
+            var quiz = await db.Quizzes.FirstOrDefaultAsync(q => q.Id == st.QuizId);
+            var limitSeconds = (int)Math.Max(0, quiz?.TimeLimit.TotalSeconds ?? 0);
+
+            // INIT timers
+            lock (st.LockObj)
+            {
+                TimerInit(st, limitSeconds);
+            }
+
+            // start heartbeat
+            TimerStartTicker(room, st);
+
+            // include time limit in the 'start' event (handy for first render)
+            await BroadcastToRoomAsync(room, new { type = "start", total = st.TotalQuestions, timeLimitSeconds = limitSeconds });
 
             // Send first question
             var q = await GetQuestionWithOptionsAsync(st.QuizId, st.CurrentIndex);
@@ -257,7 +280,8 @@ namespace Quizback.Aplication.Services
                 
                 // mark this player ready to advance
                 player.ReadyNext = true;
-
+                // pause this player while they wait
+                TimerOnNextPressed(st, player);
                 // check readiness among connected players
                 var active = st.Players.Values.Where(p => p.Connected).ToList();
                 allReady = active.Count > 0 && active.All(p => p.ReadyNext);
@@ -269,6 +293,7 @@ namespace Quizback.Aplication.Services
                     foreach (var p in st.Players.Values) p.ReadyNext = false;
                     st.CurrentIndex++;
                     st.CurrentQuestionId = null;
+                    TimerOnAdvance(st);
                 }
 
                 hasNext = st.TotalQuestions > 0 && st.CurrentIndex < st.TotalQuestions;
@@ -346,8 +371,10 @@ namespace Quizback.Aplication.Services
         // ---------------- Finish & clear ----------------
         public async Task FinishAsync(string room)
         {
-            if (!_rooms.TryGetValue(room, out var st)) return;
 
+
+            if (!_rooms.TryGetValue(room, out var st)) return;
+            TimerStop(st); 
             var attemptIds = new Dictionary<int, int>(); // userId -> attemptId
 
             try
@@ -460,7 +487,18 @@ namespace Quizback.Aplication.Services
                     };
                 }
             }
+            List<object> timers;
+            int myRemaining;
+            lock (st.LockObj)
+            {
+                timers = st.Players.Select(kv => new
+                {
+                    userId = kv.Key,
+                    remaining = TimerRemainingNow(kv.Value)
+                }).Cast<object>().ToList();
 
+                myRemaining = TimerRemainingNow(forPlayer);
+            }
             var payload = new
             {
                 type = "room_snapshot",
@@ -478,7 +516,9 @@ namespace Quizback.Aplication.Services
                 },
                 question = qObj,
                 // waiting: if this player has pressed next but others haven't
-                waiting = forPlayer.ReadyNext && st.Players.Values.Where(p => p.Connected).Any(p => !p.ReadyNext)
+                waiting = forPlayer.ReadyNext && st.Players.Values.Where(p => p.Connected).Any(p => !p.ReadyNext),
+                timers,
+                myRemaining
             };
 
             await SendToAsync(forPlayer.Socket, payload);
@@ -605,5 +645,131 @@ namespace Quizback.Aplication.Services
             var parts = room.Split('-', StringSplitOptions.RemoveEmptyEntries);
             return (parts.Length > 0 && int.TryParse(parts[^1], out var tail)) ? tail : 0;
         }
+        // ---- TIMER HELPERS ----
+
+        private static void TimerInit(RoomState st, int limitSeconds)
+        {
+            foreach (var ps in st.Players.Values)
+            {
+                ps.RemainingSeconds = limitSeconds;
+                ps.TimerRunning = false;
+                ps.LastResumedUtc = null;
+            }
+            if (limitSeconds > 0)
+            {
+                foreach (var ps in st.Players.Values)
+                    TimerResume(ps);
+            }
+        }
+
+        private static void TimerResume(PlayerState p)
+        {
+            if (p.RemainingSeconds <= 0 || p.TimerRunning) return;
+            p.LastResumedUtc = DateTime.UtcNow;
+            p.TimerRunning = true;
+        }
+
+        private static void TimerPause(PlayerState p)
+        {
+            if (!p.TimerRunning) return;
+
+            if (p.LastResumedUtc.HasValue)
+            {
+                var elapsed = (int)Math.Floor((DateTime.UtcNow - p.LastResumedUtc.Value).TotalSeconds);
+                if (elapsed > 0) p.RemainingSeconds = Math.Max(0, p.RemainingSeconds - elapsed);
+            }
+            p.LastResumedUtc = null;
+            p.TimerRunning = false;
+        }
+
+        private static int TimerRemainingNow(PlayerState p)
+        {
+            if (!p.TimerRunning || !p.LastResumedUtc.HasValue) return p.RemainingSeconds;
+            var elapsed = (int)Math.Floor((DateTime.UtcNow - p.LastResumedUtc.Value).TotalSeconds);
+            return Math.Max(0, p.RemainingSeconds - Math.Max(0, elapsed));
+        }
+
+        private void TimerOnNextPressed(RoomState st, PlayerState player)
+        {
+            // caller holds lock
+            TimerPause(player); // user that pressed Next pauses while waiting
+        }
+
+        private void TimerOnAdvance(RoomState st)
+        {
+            // caller holds lock: resume everybody (paused ones resume; running ones stay running)
+            foreach (var ps in st.Players.Values)
+                if (ps.RemainingSeconds > 0)
+                    TimerResume(ps);
+        }
+
+        private void TimerStop(RoomState st)
+        {
+            st.Ticker?.Dispose();
+            st.Ticker = null;
+
+            foreach (var ps in st.Players.Values)
+            {
+                // finalize the accounting so RemainingSeconds matches what UI saw
+                if (ps.TimerRunning && ps.LastResumedUtc.HasValue)
+                {
+                    var elapsed = (int)Math.Floor((DateTime.UtcNow - ps.LastResumedUtc.Value).TotalSeconds);
+                    if (elapsed > 0) ps.RemainingSeconds = Math.Max(0, ps.RemainingSeconds - elapsed);
+                }
+                ps.LastResumedUtc = null;
+                ps.TimerRunning = false;
+            }
+        }
+
+        private void TimerStartTicker(string room, RoomState st)
+        {
+            // 1Hz, server-authoritative; do not capture DbContext here
+            st.Ticker?.Dispose();
+            st.Ticker = new System.Threading.Timer(async _ =>
+            {
+                try
+                {
+                    List<(int userId, int remaining)> snapshot;
+                    bool someoneExpired = false;
+
+                    lock (st.LockObj)
+                    {
+                        snapshot = st.Players.Select(kv =>
+                        {
+                            var ps = kv.Value;
+                            var rem = TimerRemainingNow(ps);
+                            if (rem <= 0 && ps.TimerRunning)
+                            {
+                                // clamp & stop this player's timer
+                                ps.RemainingSeconds = 0;
+                                ps.TimerRunning = false;
+                                ps.LastResumedUtc = null;
+                                someoneExpired = true;
+                            }
+                            return (kv.Key, rem);
+                        }).ToList();
+                    }
+
+                    // lightweight broadcast for UIs
+                    await BroadcastToRoomAsync(room, new
+                    {
+                        type = "timer_update",
+                        players = snapshot.Select(x => new { userId = x.userId, remaining = x.remaining }).ToArray()
+                    });
+
+                    // auto-finish once if any player hits 0
+                    if (someoneExpired && !st.Finishing)
+                    {
+                        st.Finishing = true;
+                        await FinishAsync(room);
+                    }
+                }
+                catch
+                {
+                    // swallow ticker exceptions; next tick will retry
+                }
+            }, null, dueTime: 1000, period: 1000);
+        }
+
     }
 }
