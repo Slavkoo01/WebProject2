@@ -41,6 +41,7 @@ namespace Quizback.Aplication.Services
             public int CurrentIndex { get; set; } = 0;
             public int? CurrentQuestionId { get; set; }
 
+            public List<AttemptAnswer> Answers { get; } = new();
             public Dictionary<int, int> FirstCorrectByQuestion { get; } = new(); // questionId -> userId
 
             public object LockObj { get; } = new();
@@ -286,8 +287,8 @@ namespace Quizback.Aplication.Services
                     AnsweredAt = DateTime.UtcNow,
                     IsFastest = gotFastest,
                 };
-                db.AttemptAnswers.Add(attempt);
-                db.SaveChangesAsync();
+                 st.Answers.Add(attempt);
+
             }
 
             
@@ -387,6 +388,8 @@ namespace Quizback.Aplication.Services
 
                         attemptIds[uid] = quizAttempt.Id;
                     }
+                    await db.AttemptAnswers.AddRangeAsync(st.Answers);
+                    await db.SaveChangesAsync();
                 }
 
                 // (2) Mark room FREE again (so it can be listed in GetAll)
@@ -589,7 +592,7 @@ namespace Quizback.Aplication.Services
                 default:
                     var a = (answerText ?? "").Trim();
                     if (string.IsNullOrEmpty(a)) return false;
-                    return q.AnswerOptions
+                    return q.AnswerOptions 
                         .Where(o => o.IsCorrect || !string.IsNullOrWhiteSpace(o.CorrectAnswerText))
                         .Select(o => (o.CorrectAnswerText ?? o.Text ?? "").Trim())
                         .Any(s => !string.IsNullOrEmpty(s) && string.Equals(s, a, StringComparison.OrdinalIgnoreCase));

@@ -64,8 +64,7 @@ namespace Quizback.Infrastructure.AppDbContext
 
                 b.HasIndex(x => new { x.QuestionId })
                  .HasDatabaseName("FastestAnswered")
-                 .HasFilter("\"IsFastest\" = TRUE")
-                 .IsUnique();
+                 .HasFilter("\"IsFastest\" = TRUE");
 
                 // int[] → integer[] (native)
                 b.Property(e => e.AnswerOptionId).HasColumnType("integer[]");
