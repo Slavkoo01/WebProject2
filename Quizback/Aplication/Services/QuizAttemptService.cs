@@ -268,6 +268,7 @@ namespace Quizback.Aplication.Services
 
             return new QuizResultResponse
             {
+                QuizId = attempt.QuizId,
                 AttemptId = attempt.Id,
                 QuizTitle = attempt.Quiz?.Title ?? string.Empty,
                 TotalQuestions = attempt.TotalQuestions,
@@ -294,7 +295,21 @@ namespace Quizback.Aplication.Services
                     Score = a.Score
                 }).ToListAsync();
         }
-
+        public async Task<List<UserAttemptHistoryResponse>> GetUserHistoryAsync(int userId, int quizId)
+        {
+            return await _db.QuizAttempts
+                .Where(a => a.UserId == userId && a.IsCompleted && a.QuizId == quizId)
+                .Include(a => a.Quiz)
+                .OrderByDescending(a => a.CreatedAt)
+                .Select(a => new UserAttemptHistoryResponse
+                {
+                    AttemptId = a.Id,
+                    QuizTitle = a.Quiz!.Title,
+                    CompletedAt = a.EndTime ?? a.CreatedAt,
+                    Percentage = a.Percentage ?? 0,
+                    Score = a.Score
+                }).ToListAsync();
+        }
         public async Task<List<AttemptHistoryResponse>> GetAllResultsAsync()
         {
             return await _db.QuizAttempts

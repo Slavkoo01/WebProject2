@@ -116,6 +116,14 @@ namespace Quizback.Controllers
             var res = await _svc.GetUserHistoryAsync(userId);
             return Ok(res);
         }
+        [HttpGet("history1/{quizId}")]
+        [Authorize]
+        public async Task<ActionResult<List<UserAttemptHistoryResponse>>> History1(int quizId)
+        {
+            var userId = CurrentUserId();
+            var res = await _svc.GetUserHistoryAsync(userId, quizId);
+            return Ok(res);
+        }
 
         [HttpGet("allresults")]
         [Authorize]

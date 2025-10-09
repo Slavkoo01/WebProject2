@@ -23,6 +23,7 @@
     }
     public class QuizResultResponse
     {
+        public int QuizId { get; set; }
         public int AttemptId { get; set; }
         public string QuizTitle { get; set; } = string.Empty;
         public int TotalQuestions { get; set; }

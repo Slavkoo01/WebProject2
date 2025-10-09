@@ -10,6 +10,7 @@ namespace Quizback.Aplication.Services.Interfaces
         Task<QuizResultResponse> FinishAttemptAsync(FinishQuizAttemptRequest request, int performedByUserId);
         Task<QuizResultResponse> GetAttemptResultAsync(int attemptId, int performingUserId, bool isAdmin = false);
         Task<List<UserAttemptHistoryResponse>> GetUserHistoryAsync(int userId);
+        Task<List<UserAttemptHistoryResponse>> GetUserHistoryAsync(int userId, int quizId);
         Task<List<AttemptHistoryResponse>> GetAllResultsAsync();
         Task<List<LeaderboardEntryResponse>> GetLeaderboardAsync(int quizId, string? period = null, int topN = 50);
 
