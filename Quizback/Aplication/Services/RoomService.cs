@@ -1,441 +1,606 @@
-﻿// Services/RoomService.cs
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Quizback.Aplication.DTOs.Multiplayer;
 using Quizback.Aplication.Services.Interfaces;
+using Quizback.Domain.Entities.Quiz;
 using Quizback.Infrastructure.AppDbContext;
 using System.Collections.Concurrent;
+using System.Drawing;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 
 namespace Quizback.Aplication.Services
 {
-    public sealed class RoomService : IRoomService
+    public class RoomService : IRoomService
     {
+        private readonly IServiceScopeFactory _scopeFactory;
+
+        private sealed class PlayerState
+        {
+            public RoomUserDto User { get; set; } = new();
+            public WebSocket? Socket { get; set; }
+            public bool Connected { get; set; }
+            public bool LobbyReady { get; set; }
+            public bool ReadyNext { get; set; }
+            public int Score { get; set; }
+            public HashSet<int> CorrectQuestions { get; } = new();
+            public int AttemptId { get; set; } = 0;
+        }
+
         private sealed class RoomState
         {
-            public ConcurrentDictionary<WebSocket, RoomUserDto> Users { get; } = new();
-            public HashSet<WebSocket> ReadyNext { get; } = new();
+            public int ExpectedPlayers { get; set; } = 2;
 
-            public int CurrentIndex { get; set; } = 0;
-            public int? CurrentQuestionId { get; set; } = null;
+            public ConcurrentDictionary<int, PlayerState> Players { get; } = new(); // key = userId
 
-            public int QuizId { get; set; } = 0;
+            public bool Started { get; set; } = false;
+            public DateTime? StartedAtUtc { get; set; } = null;
+            public int? QuizId { get; set; }
             public int TotalQuestions { get; set; } = 0;
+            public int CurrentIndex { get; set; } = 0;
+            public int? CurrentQuestionId { get; set; }
 
-            // in-memory scoring
-            public Dictionary<int, int> ScoreByUserId { get; } = new();                // userId -> points
-            public Dictionary<int, int> FirstCorrectByQuestion { get; } = new();       // questionId -> userId
-            public HashSet<(int userId, int questionId)> CorrectCache { get; } = new();// prevent double-award
+            public Dictionary<int, int> FirstCorrectByQuestion { get; } = new(); // questionId -> userId
 
             public object LockObj { get; } = new();
         }
 
-        private static readonly JsonSerializerOptions JsonOpts = new()
-        {
-            PropertyNameCaseInsensitive = true
-
-        };
-        private readonly IServiceScopeFactory _scopeFactory;
         private readonly ConcurrentDictionary<string, RoomState> _rooms = new();
-        private readonly ConcurrentDictionary<WebSocket, string> _socketToRoom = new();
 
         public RoomService(IServiceScopeFactory scopeFactory)
         {
             _scopeFactory = scopeFactory;
         }
 
-        // ---------------- Presence ----------------
-
-        public async Task JoinAsync(string room, WebSocket socket, RoomUserDto user)
+        // ---------------- Presence / Join with snapshot ----------------
+        public async Task JoinAsync(string room, WebSocket socket, RoomUserDto user, int expectedPlayers = 2)
         {
-            var st = _rooms.GetOrAdd(room, _ => new RoomState());
-            st.Users[socket] = user;
-            _socketToRoom[socket] = room;
+            if (user == null || user.Id == 0) user = new RoomUserDto { Id = 0, Username = "Guest" };
 
-            await BroadcastToRoomAsync(room, new { type = "user_joined", user });
+            var st = _rooms.GetOrAdd(room, _ => new RoomState { ExpectedPlayers = Math.Max(2, expectedPlayers) });
 
-            // send full users list
-            var allUsers = st.Users.Values.ToList();
-            await BroadcastToRoomAsync(room, new { type = "room_users", users = allUsers });
-
-            // make sure the room is bound to a quiz and first question is ready
-            await EnsureQuizBoundAndFirstQuestionAsync(room, st);
-            if (st.CurrentQuestionId != null)
+            // upsert player by userId (replace old socket on reconnect)
+            var ps = st.Players.GetOrAdd(user.Id, _ => new PlayerState { User = user });
+            lock (st.LockObj)
             {
-                // Send current question to the new user (not to spam everyone)
-                var q = await GetQuestionWithOptionsAsync(st.QuizId, st.CurrentIndex);
-                if (q != null)
-                {
-                    var payload = new
-                    {
-                        type = "question",
-                        index = st.CurrentIndex,
-                        total = st.TotalQuestions,
-                        question = new
-                        {
-                            id = q.Id,
-                            text = q.Text,
-                            options = q.AnswerOptions.Select(o => new { id = o.Id, text = o.Text })
-                        }
-                    };
-                    await SendToAsync(socket, payload);
-                }
+                ps.User = user;     // refresh username/email if changed
+                ps.Socket = socket; // replace stale
+                ps.Connected = true;
+                // NOTE: we do NOT reset LobbyReady/ReadyNext/Score on reconnect
             }
 
-            // Send initial scoreboard snapshot (in-memory)
+            // broadcast roster for others
+            await BroadcastRoomUsersAsync(room, st);
+
+            // broadcast scoreboard for others
             await BroadcastScoreboardAsync(room, st);
+
+            // send a snapshot to THIS socket so it resumes immediately
+            await SendSnapshotToAsync(room, st, ps);
         }
 
         public async Task LeaveAsync(WebSocket socket)
         {
-            if (!_socketToRoom.TryRemove(socket, out var room)) return;
-            if (!_rooms.TryGetValue(room, out var st)) return;
-
-            if (st.Users.TryRemove(socket, out var user))
+            foreach (var (room, st) in _rooms)
             {
-                lock (st.LockObj) st.ReadyNext.Remove(socket);
-
-                await BroadcastToRoomAsync(room, new { type = "user_left", user });
-                await BroadcastToRoomAsync(room, new { type = "room_users", users = st.Users.Values.ToList() });
-
-                if (st.Users.IsEmpty)
+                var found = st.Players.FirstOrDefault(kv => kv.Value.Socket == socket);
+                if (found.Key != 0 || found.Value?.Socket == socket)
                 {
-                    _rooms.TryRemove(room, out _);
+                    lock (st.LockObj)
+                    {
+                        found.Value!.Connected = false;
+                        found.Value.Socket = null;
+                        // keep player entry and room state so they can reconnect later
+                    }
+
+                    await BroadcastRoomUsersAsync(room, st);
+
+                    if (!st.Started)
+                    {
+                        await BroadcastToRoomAsync(room, new
+                        {
+                            type = "lobby_ready_update",
+                            ready = st.Players.Count(p => p.Value.LobbyReady),
+                            total = st.Players.Count,
+                            expected = st.ExpectedPlayers
+                        });
+                    }
+
+                    // DO NOT remove empty room here (we want persistence across disconnects)
+                    return;
                 }
             }
         }
 
-        // ---------------- Quiz + Questions ----------------
-
-        private async Task EnsureQuizBoundAndFirstQuestionAsync(string room, RoomState st)
+        // ---------------- Lobby barrier ----------------
+        public async Task MarkLobbyReadyAsync(string room, WebSocket socket)
         {
-            if (st.QuizId != 0 && st.TotalQuestions > 0 && st.CurrentQuestionId != null)
-                return;
+            if (!_rooms.TryGetValue(room, out var st)) return;
+            var player = st.Players.FirstOrDefault(kv => kv.Value.Socket == socket).Value;
+            if (player == null) return;
 
-            using var scope = _scopeFactory.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-            // room name is numeric id of Rooms table: fetch quiz id
-            if (!int.TryParse(room, out var roomId))
-                return;
-
-            var roomModel = await db.Rooms.AsNoTracking().FirstOrDefaultAsync(r => r.Id == roomId);
-            if (roomModel == null || roomModel.QuizId == null) return;
-
-            var quizId = roomModel.QuizId;
-            var questions = await db.Questions
-                .Where(q => q.QuizId == quizId)
-                .OrderBy(q => q.Id) // simple ordering
-                .Select(q => q.Id)
-                .ToListAsync();
-
-            if (questions.Count == 0) return;
-
-            lock (st.LockObj)
-            {
-                st.QuizId = quizId;
-                st.TotalQuestions = questions.Count;
-                st.CurrentIndex = 0;
-                st.CurrentQuestionId = questions[0];
-            }
-
-            // broadcast first question to all
-            var first = await db.Questions
-                .Where(q => q.Id == questions[0])
-                .Include(q => q.AnswerOptions)
-                .FirstAsync();
+            lock (st.LockObj) player.LobbyReady = true;
 
             await BroadcastToRoomAsync(room, new
             {
-                type = "question",
-                index = 0,
-                total = st.TotalQuestions,
-                question = new
-                {
-                    id = first.Id,
-                    text = first.Text,
-                    options = first.AnswerOptions.Select(o => new { id = o.Id, text = o.Text })
-                }
+                type = "lobby_ready_update",
+                ready = st.Players.Count(p => p.Value.LobbyReady),
+                total = st.Players.Count,
+                expected = st.ExpectedPlayers
             });
+
+            bool shouldStart;
+            lock (st.LockObj)
+            {
+                shouldStart = !st.Started
+                              && st.Players.Count == st.ExpectedPlayers
+                              && st.Players.All(p => p.Value.LobbyReady);
+            }
+
+            if (shouldStart)
+                await StartAsync(room, st);
         }
 
-        private async Task<Domain.Entities.Quiz.Question?> GetQuestionWithOptionsAsync(int quizId, int index)
+        private async Task StartAsync(string room, RoomState st)
         {
+            var roomIdInt = ParseRoomId(room);
             using var scope = _scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            return await db.Questions
-                .Where(x => x.QuizId == quizId)
-                .OrderBy(x => x.Id)
-                .Skip(index)
-                .Take(1)
-                .Include(x => x.AnswerOptions)
-                .FirstOrDefaultAsync();
-        }
-
-        private static bool Grade(Domain.Entities.Quiz.Question q, int[] selected, string? answerText)
-        {
-            switch ((int)q.Type)
+            var dbRoom = await db.Rooms.FirstOrDefaultAsync(r => r.Id == roomIdInt); // tracked
+            if (dbRoom == null)
             {
-                case 1: // single
-                case 3: // true/false
-                    if (selected == null || selected.Length != 1) return false;
-                    var id = selected[0];
-                    return q.AnswerOptions.Any(o => o.Id == id && o.IsCorrect);
+                await BroadcastToRoomAsync(room, new { type = "error", message = "Room not found." });
+                return;
+            }
 
-                case 2: // multiple
-                    if (selected == null || selected.Length == 0) return false;
-                    var correct = q.AnswerOptions.Where(o => o.IsCorrect).Select(o => o.Id).OrderBy(x => x).ToArray();
-                    var sel = selected.Distinct().OrderBy(x => x).ToArray();
-                    return correct.SequenceEqual(sel);
+            st.QuizId = dbRoom.QuizId;
+            st.TotalQuestions = await db.Questions.CountAsync(q => q.QuizId == st.QuizId);
+            st.CurrentIndex = 0;
+            st.Started = true;
+            st.StartedAtUtc = DateTime.UtcNow;
 
-                case 4: // fill-in
-                default:
-                    var ans = (answerText ?? "").Trim();
-                    if (string.IsNullOrEmpty(ans)) return false;
-                    return q.AnswerOptions
-                        .Where(o => o.IsCorrect || !string.IsNullOrWhiteSpace(o.CorrectAnswerText))
-                        .Select(o => (o.CorrectAnswerText ?? o.Text ?? "").Trim())
-                        .Any(s => !string.IsNullOrEmpty(s) && string.Equals(s, ans, StringComparison.OrdinalIgnoreCase));
+            // mark occupied
+            dbRoom.IsOcuppied = true;
+            await db.SaveChangesAsync();
+
+            // Ensure a QuizAttempt for each player and store its Id on PlayerState
+            using (var tx = await db.Database.BeginTransactionAsync())
+            {
+                foreach (var (_, ps) in st.Players)
+                {
+                    // Safety: if reconnect/start was called twice, don't duplicate
+                    if (ps.AttemptId > 0) continue;
+
+                    var attempt = new QuizAttempt
+                    {
+                        UserId = ps.User.Id,
+                        QuizId = st.QuizId!.Value,
+                        StartTime = st.StartedAtUtc.Value,
+                        TotalQuestions = st.TotalQuestions,
+                        IsCompleted = false,
+                        CreatedAt = DateTime.UtcNow
+                    };
+
+                    db.QuizAttempts.Add(attempt);
+                    await db.SaveChangesAsync();          // gets attempt.Id
+                    ps.AttemptId = attempt.Id;            // persist Id in PlayerState
+                }
+
+                await tx.CommitAsync();
+            }
+
+            await BroadcastToRoomAsync(room, new { type = "start", total = st.TotalQuestions });
+
+            // Send first question
+            var q = await GetQuestionWithOptionsAsync(st.QuizId, st.CurrentIndex);
+            if (q != null)
+            {
+                lock (st.LockObj) st.CurrentQuestionId = q.Id;
+
+                await BroadcastToRoomAsync(room, new
+                {
+                    type = "question",
+                    index = st.CurrentIndex,
+                    total = st.TotalQuestions,
+                    question = new
+                    {
+                        id = q.Id,
+                        text = q.Text,
+                        type = (int)q.Type,
+                        options = q.AnswerOptions.Select(o => new { id = o.Id, text = o.Text })
+                    }
+                });
             }
         }
 
-        // ---------------- NEXT (answer + barrier + advance/finish) ----------------
 
-        public async Task<(bool isCorrect, bool gotFastest, int totalScore, bool allReady, bool hasNext, int? nextQuestionId)>
-            HandleNextAsync(string room, WebSocket socket, int questionId, int[] selectedOptionIds, string? answerText)
+
+        // ---------------- Per-question next barrier ----------------
+        public async Task HandleNextAsync(string room, WebSocket socket, int questionId, int[] selectedOptionIds, string? answerText)
         {
-            if (!_rooms.TryGetValue(room, out var st)) return (false, false, 0, false, false, null);
-            if (!st.Users.TryGetValue(socket, out var user)) return (false, false, 0, false, false, null);
-            var userId = user.Id;
+            if (!_rooms.TryGetValue(room, out var st)) return;
+            var entry = st.Players.FirstOrDefault(kv => kv.Value.Socket == socket);
+            if (entry.Key == 0 || entry.Value == null) return;
+
+            var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var userId = entry.Key;
+            var player = entry.Value;
+
+            bool isCorrect = false;
 
             // grade
-            bool isCorrect = false;
-            using (var scope = _scopeFactory.CreateScope())
-            {
-                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                var q = await db.Questions.Include(x => x.AnswerOptions).FirstOrDefaultAsync(x => x.Id == questionId);
-                if (q != null) isCorrect = Grade(q, selectedOptionIds ?? Array.Empty<int>(), answerText);
-            }
+            var q = await db.Questions.Include(x => x.AnswerOptions).FirstOrDefaultAsync(x => x.Id == questionId);
+            if (q != null)
+                 isCorrect = Grade(q, selectedOptionIds ?? Array.Empty<int>(), answerText);
 
             bool gotFastest = false;
-            int totalScore;
-
-            bool allReady;
-            bool hasNext;
-            int? nextQ = null;
+            bool allReady, hasNext;
+            int toIndex;
 
             lock (st.LockObj)
             {
-                // base point once per user/question
-                if (isCorrect && st.CorrectCache.Add((userId, questionId)))
+                // scoring
+                if (isCorrect && player.CorrectQuestions.Add(questionId))
                 {
-                    if (!st.ScoreByUserId.ContainsKey(userId)) st.ScoreByUserId[userId] = 0;
-                    st.ScoreByUserId[userId] += 1;
-
-                    // fastest (+1) if first correct for this question
+                    player.Score += 1; // correct
                     if (!st.FirstCorrectByQuestion.ContainsKey(questionId))
                     {
                         st.FirstCorrectByQuestion[questionId] = userId;
-                        st.ScoreByUserId[userId] += 1;
+                        player.Score += 1; // fastest bonus
                         gotFastest = true;
                     }
                 }
+                
+                // mark this player ready to advance
+                player.ReadyNext = true;
 
-                // mark ready
-                st.ReadyNext.Add(socket);
-
-                // barrier
-                allReady = st.Users.Count > 0 && st.ReadyNext.Count == st.Users.Count;
-
-                totalScore = st.ScoreByUserId.TryGetValue(userId, out var s) ? s : 0;
+                // check readiness among connected players
+                var active = st.Players.Values.Where(p => p.Connected).ToList();
+                allReady = active.Count > 0 && active.All(p => p.ReadyNext);
+                /*--------Persist AnswerAttempts------*/
+                
 
                 if (allReady)
                 {
-                    st.ReadyNext.Clear();
+                    foreach (var p in st.Players.Values) p.ReadyNext = false;
                     st.CurrentIndex++;
                     st.CurrentQuestionId = null;
+                }
 
-                    hasNext = st.TotalQuestions > 0 && st.CurrentIndex < st.TotalQuestions;
-                }
-                else
+                hasNext = st.TotalQuestions > 0 && st.CurrentIndex < st.TotalQuestions;
+                toIndex = st.CurrentIndex;
+                var pointAwarded = 0;
+                if (isCorrect) pointAwarded = 1;
+                else if (isCorrect && gotFastest) pointAwarded = 2;
+                var attempt = new AttemptAnswer
                 {
-                    hasNext = false;
-                }
+                    AttemptId = player.AttemptId,
+                    QuestionId = questionId,
+                    AnswerOptionId = selectedOptionIds,
+                    AnswerText = answerText,
+                    IsCorrect = isCorrect,
+                    PointsAwarded = pointAwarded,
+                    AnsweredAt = DateTime.UtcNow,
+                    IsFastest = gotFastest,
+                };
+                db.AttemptAnswers.Add(attempt);
+                db.SaveChangesAsync();
             }
 
-            // broadcast incremental
-            await BroadcastToRoomAsync(room, new
-            {
-                type = "score_update",
-                user = new { id = userId, username = user.Username },
-                score = totalScore,
-                questionId
-            });
+            
+
+            // update scores for everyone
+            await BroadcastScoreboardAsync(room, st);
 
             if (gotFastest)
             {
                 await BroadcastToRoomAsync(room, new
                 {
                     type = "fastest_awarded",
-                    user = new { id = userId, username = user.Username },
+                    user = new { id = userId, username = player.User.Username },
                     questionId,
                     points = 1
                 });
             }
 
-            // advance or finish
             if (allReady)
             {
                 if (hasNext)
                 {
-                    var next = await GetQuestionWithOptionsAsync(st.QuizId, st.CurrentIndex);
+                    var next = await GetQuestionWithOptionsAsync(st.QuizId, toIndex);
                     if (next != null)
                     {
-                        nextQ = next.Id;
-                        lock (st.LockObj) st.CurrentQuestionId = next.Id;
+                        lock (st.LockObj) st.CurrentQuestionId = next.Id; 
 
                         await BroadcastToRoomAsync(room, new
                         {
                             type = "advance",
-                            toIndex = st.CurrentIndex,
+                            toIndex,
                             total = st.TotalQuestions,
                             question = new
                             {
                                 id = next.Id,
                                 text = next.Text,
+                                type = (int)next.Type,
                                 options = next.AnswerOptions.Select(o => new { id = o.Id, text = o.Text })
                             }
                         });
                     }
-                    else
-                    {
-                        hasNext = false;
-                    }
                 }
-
-                if (!hasNext)
+                else
                 {
-                    await BroadcastToRoomAsync(room, new { type = "finish" });
-                    await FinalizeAndPersistAsync(room);
+                    await BroadcastToRoomAsync(room, new { type = "end_of_questions" });
                 }
             }
-
-            return (isCorrect, gotFastest, totalScore, allReady, hasNext, nextQ);
+            else
+            {
+                // tell THIS player he's waiting for others
+                await SendToAsync(player.Socket, new { type = "waiting_other" });
+            }
         }
 
-        // ---------------- Persist on finish ----------------
-
-        public async Task FinalizeAndPersistAsync(string room)
+        // ---------------- Finish & clear ----------------
+        public async Task FinishAsync(string room)
         {
             if (!_rooms.TryGetValue(room, out var st)) return;
 
-            List<(int userId, int score)> snapshot;
-            int quizId;
-            int totalQuestions;
+            var attemptIds = new Dictionary<int, int>(); // userId -> attemptId
 
-            lock (st.LockObj)
+            try
             {
-                snapshot = st.ScoreByUserId.Select(kv => (kv.Key, kv.Value)).ToList();
-                quizId = st.QuizId;
-                totalQuestions = st.TotalQuestions;
-            }
+                using var scope = _scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-            if (quizId == 0) return;
+                
 
-            using var scope = _scopeFactory.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-            foreach (var (userId, score) in snapshot)
-            {
-                var attempt = await db.QuizAttempts
-                    .Where(a => a.UserId == userId && a.QuizId == quizId && !a.IsCompleted)
-                    .OrderByDescending(a => a.StartTime)
-                    .FirstOrDefaultAsync();
-
-                if (attempt == null)
+                // (1) Write a QuizAttempt for each player
+                if (st.QuizId.HasValue)
                 {
-                    attempt = new Domain.Entities.Quiz.QuizAttempt
+                    foreach (var kv in st.Players)
                     {
-                        UserId = userId,
-                        QuizId = quizId,
-                        StartTime = DateTime.UtcNow.AddMinutes(-5), // approximate
-                        TotalQuestions = totalQuestions
-                    };
-                    db.QuizAttempts.Add(attempt);
+                        var ps = kv.Value;
+                        var uid = ps.User.Id;
+
+
+                        var quizAttempt = await db.QuizAttempts.FirstOrDefaultAsync(r => r.Id == ps.AttemptId);
+
+                        quizAttempt.UserId = uid;
+                        quizAttempt.QuizId = st.QuizId.Value;
+                        quizAttempt.StartTime = st.StartedAtUtc ?? DateTime.UtcNow;
+                        quizAttempt.EndTime = DateTime.UtcNow;
+                        quizAttempt.DurationSeconds = st.StartedAtUtc.HasValue
+                            ? (int?)Math.Max(0, (int)(DateTime.UtcNow - st.StartedAtUtc.Value).TotalSeconds)
+                            : null;
+                        quizAttempt.TotalQuestions = st.TotalQuestions;
+                        quizAttempt.CorrectAnswers = ps.CorrectQuestions.Count;
+                        quizAttempt.Score = ps.Score;
+                        quizAttempt.Percentage = st.TotalQuestions > 0 ? (double)ps.Score / st.TotalQuestions * 100.0 : 0.0;
+                        quizAttempt.IsCompleted = true;
+                        quizAttempt.CreatedAt = DateTime.UtcNow;
+                        
+                 
+                        
+                        await db.SaveChangesAsync(); 
+
+                        attemptIds[uid] = quizAttempt.Id;
+                    }
                 }
 
-                attempt.Score = score;
-                attempt.CorrectAnswers = Math.Min(score, totalQuestions); // if you use fastest bonus, adjust as needed
-                attempt.Percentage = totalQuestions > 0 ? (double)score / totalQuestions * 100.0 : 0.0;
-                attempt.EndTime = DateTime.UtcNow;
-                attempt.IsCompleted = true;
+                // (2) Mark room FREE again (so it can be listed in GetAll)
+                var roomId = ParseRoomId(room);
+                var dbRoom = await db.Rooms.FirstOrDefaultAsync(r => r.Id == roomId);
+                if (dbRoom != null)
+                {
+                    dbRoom.IsOcuppied = false;
+                    await db.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[RoomService] Finish persist error: {ex}");
             }
 
-            await db.SaveChangesAsync();
-        }
-        public Task<IReadOnlyList<RoomUserDto>> GetUsersAsync(string room)
-        {
-            if (_rooms.TryGetValue(room, out var st))
-                return Task.FromResult<IReadOnlyList<RoomUserDto>>(st.Users.Values.ToList());
-            return Task.FromResult<IReadOnlyList<RoomUserDto>>(Array.Empty<RoomUserDto>());
-        }
-        // ---------------- Utilities ----------------
-
-        public async Task BroadcastToRoomAsync(string room, object payload, WebSocket? except = null)
-        {
-            if (!_rooms.TryGetValue(room, out var state)) return;
-
-            var json = JsonSerializer.Serialize(payload, JsonOpts);
-            var seg = new ArraySegment<byte>(Encoding.UTF8.GetBytes(json));
-
-            var dead = new List<WebSocket>();
-            foreach (var s in state.Users.Keys)
+            // (3) Tell each player their own attemptId, then clear room state
+            foreach (var kv in st.Players)
             {
-                if (except != null && ReferenceEquals(except, s)) continue;
+                var ps = kv.Value;
+                var uid = ps.User.Id;
+                var socket = ps.Socket;
+
+                if (socket != null && socket.State == System.Net.WebSockets.WebSocketState.Open)
+                {
+                    var myAttemptId = attemptIds.TryGetValue(uid, out var aid) ? aid : 0;
+                    await SendToAsync(socket, new { type = "finish", attemptId = myAttemptId });
+                }
+            }
+
+            _rooms.TryRemove(room, out _); // wipe in-memory state after notifying clients
+            
+            
+           
+        }
+
+
+        // ---------------- Snapshots & broadcasts ----------------
+        private async Task SendSnapshotToAsync(string room, RoomState st, PlayerState forPlayer)
+        {
+            var users = st.Players.Values.Select(p => new
+            {
+                id = p.User.Id,
+                username = p.User.Username,
+                email = p.User.Email
+            }).ToList();
+
+            var board = st.Players.Values
+                .Select(p => new { userId = p.User.Id, username = p.User.Username, score = p.Score })
+                .OrderByDescending(x => x.score).ThenBy(x => x.userId).ToList();
+
+            var started = st.Started;
+            var atEnd = started && (st.CurrentIndex >= st.TotalQuestions) && st.TotalQuestions > 0;
+
+            // current question if available
+            object? qObj = null;
+            if (started && !atEnd && st.CurrentQuestionId.HasValue)
+            {
+                var q = await GetQuestionWithOptionsAsync(st.QuizId, st.CurrentIndex);
+                if (q != null)
+                {
+                    qObj = new
+                    {
+                        id = q.Id,
+                        text = q.Text,
+                        type = (int)q.Type,
+                        options = q.AnswerOptions.Select(o => new { id = o.Id, text = o.Text })
+                    };
+                }
+            }
+
+            var payload = new
+            {
+                type = "room_snapshot",
+                started,
+                index = st.CurrentIndex,
+                total = st.TotalQuestions,
+                atEnd,
+                users,
+                scoreboard = board,
+                lobby = new
+                {
+                    ready = st.Players.Count(p => p.Value.LobbyReady),
+                    total = st.Players.Count,
+                    expected = st.ExpectedPlayers
+                },
+                question = qObj,
+                // waiting: if this player has pressed next but others haven't
+                waiting = forPlayer.ReadyNext && st.Players.Values.Where(p => p.Connected).Any(p => !p.ReadyNext)
+            };
+
+            await SendToAsync(forPlayer.Socket, payload);
+        }
+
+        private Task BroadcastRoomUsersAsync(string room, RoomState st)
+        {
+            var users = st.Players.Values.Select(p => new
+            {
+                id = p.User.Id,
+                username = p.User.Username,
+                email = p.User.Email
+            }).ToList();
+
+            return BroadcastToRoomAsync(room, new { type = "room_users", users });
+        }
+
+        private Task BroadcastScoreboardAsync(string room, RoomState st)
+        {
+            var board = st.Players.Values
+                .Select(p => new { userId = p.User.Id, username = p.User.Username, score = p.Score })
+                .OrderByDescending(x => x.score).ThenBy(x => x.userId).ToList();
+
+            return BroadcastToRoomAsync(room, new { type = "scoreboard_update", scoreboard = board });
+        }
+
+        public async Task BroadcastToRoomAsync(string room, object payload)
+        {
+            if (!_rooms.TryGetValue(room, out var st)) return;
+
+            var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+            var bytes = Encoding.UTF8.GetBytes(json);
+            var seg = new ArraySegment<byte>(bytes);
+
+            var toDisconnect = new List<PlayerState>();
+
+            foreach (var p in st.Players.Values)
+            {
+                var s = p.Socket;
+                if (s == null) continue;
+
                 try
                 {
                     if (s.State == WebSocketState.Open)
                         await s.SendAsync(seg, WebSocketMessageType.Text, true, CancellationToken.None);
                     else
-                        dead.Add(s);
+                        toDisconnect.Add(p);
                 }
-                catch { dead.Add(s); }
-            }
-
-            foreach (var d in dead)
-            {
-                state.Users.TryRemove(d, out _);
-                _socketToRoom.TryRemove(d, out _);
-            }
-        }
-
-        private async Task SendToAsync(WebSocket socket, object payload)
-        {
-            string json = JsonSerializer.Serialize(payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
-            var bytes = Encoding.UTF8.GetBytes(json);
-            await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
-        }
-
-        private async Task BroadcastScoreboardAsync(string room, RoomState st)
-        {
-            // include everyone with default 0
-            var board = st.Users.Values
-                .Select(u => new
+                catch
                 {
-                    userId = u.Id,
-                    username = u.Username ?? $"User {u.Id}",
-                    score = st.ScoreByUserId.TryGetValue(u.Id, out var s) ? s : 0
-                })
-                .OrderByDescending(x => x.score)
-                .ThenBy(x => x.userId)
-                .ToList();
+                    toDisconnect.Add(p);
+                }
+            }
 
-            await BroadcastToRoomAsync(room, new { type = "scoreboard_update", scoreboard = board });
+            if (toDisconnect.Count > 0)
+            {
+                lock (st.LockObj)
+                {
+                    foreach (var p in toDisconnect)
+                    {
+                        p.Connected = false;
+                        p.Socket = null;
+                    }
+                }
+            }
         }
 
+        private static Task SendToAsync(WebSocket? socket, object payload)
+        {
+            if (socket == null) return Task.CompletedTask;
+            var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+            var bytes = Encoding.UTF8.GetBytes(json);
+            return socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
+        }
+
+        private async Task<Question?> GetQuestionWithOptionsAsync(int? quizId, int index)
+        {
+            if (quizId == null) return null;
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            return await db.Questions
+                .Where(q => q.QuizId == quizId)
+                .OrderBy(q => q.Id)                 // adapt if you have an explicit order
+                .Skip(index)
+                .Take(1)
+                .Include(q => q.AnswerOptions)
+                .FirstOrDefaultAsync();
+        }
+
+        private static bool Grade(Question q, int[] selected, string? answerText)
+        {
+            switch ((int)q.Type)
+            {
+                // single
+                case 1:
+                    if (selected == null || selected.Length != 1) return false;
+                    return q.AnswerOptions.Any(o => o.Id == selected[0] && o.IsCorrect);
+                // multiple
+                case 2:
+                    if (selected == null || selected.Length == 0) return false;
+                    var correct = q.AnswerOptions.Where(o => o.IsCorrect).Select(o => o.Id).OrderBy(x => x).ToArray();
+                    var sel = selected.Distinct().OrderBy(x => x).ToArray();
+                    return correct.SequenceEqual(sel);
+                // true/false (single)
+                case 3:
+                    if (selected == null || selected.Length != 1) return false;
+                    return q.AnswerOptions.Any(o => o.Id == selected[0] && o.IsCorrect);
+                // text
+                case 4:
+                default:
+                    var a = (answerText ?? "").Trim();
+                    if (string.IsNullOrEmpty(a)) return false;
+                    return q.AnswerOptions
+                        .Where(o => o.IsCorrect || !string.IsNullOrWhiteSpace(o.CorrectAnswerText))
+                        .Select(o => (o.CorrectAnswerText ?? o.Text ?? "").Trim())
+                        .Any(s => !string.IsNullOrEmpty(s) && string.Equals(s, a, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
+        private static int ParseRoomId(string room)
+        {
+            if (int.TryParse(room, out var id)) return id;
+            var parts = room.Split('-', StringSplitOptions.RemoveEmptyEntries);
+            return (parts.Length > 0 && int.TryParse(parts[^1], out var tail)) ? tail : 0;
+        }
     }
 }

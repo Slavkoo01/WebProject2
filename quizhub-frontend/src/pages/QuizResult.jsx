@@ -62,6 +62,7 @@ export default function QuizResult() {
         if (authHeader) config.headers = { Authorization: authHeader };
 
         const res = await api.get(`/QuizAttempt/attempt/${attemptId}`, config);
+        console.log("aaaa "  ,res.data);
         const data = res?.data ?? null;
         const payload = data?.data ?? data;
         if (!payload) {
@@ -155,6 +156,7 @@ export default function QuizResult() {
             `/QuizAttempt/history?quizId=${encodeURIComponent(quizId)}`,
             config
           );
+          
           const payload = res?.data ?? res?.data?.data ?? null;
           let arr = [];
           if (Array.isArray(payload)) arr = payload;
@@ -179,6 +181,7 @@ export default function QuizResult() {
           ? { headers: { Authorization: authHeader } }
           : {};
         const res = await api.get(`/QuizAttempt/history`, config);
+       
         const payload = res?.data ?? res?.data?.data ?? null;
         const arr = Array.isArray(payload)
           ? payload

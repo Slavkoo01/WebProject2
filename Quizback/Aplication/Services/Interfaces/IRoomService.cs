@@ -6,14 +6,13 @@ namespace Quizback.Aplication.Services.Interfaces
 {
     public interface IRoomService
     {
-        Task JoinAsync(string room, WebSocket socket, RoomUserDto user);
+        Task FinishAsync(string room);
+        Task JoinAsync(string room, WebSocket socket, RoomUserDto user, int expectedPlayers = 2);
         Task LeaveAsync(WebSocket socket);
-        Task<IReadOnlyList<RoomUserDto>> GetUsersAsync(string room);
-        Task BroadcastToRoomAsync(string room, object payload, WebSocket? except = null);
+        Task BroadcastToRoomAsync(string room, object payload);
 
-        Task<(bool isCorrect, bool gotFastest, int totalScore, bool allReady, bool hasNext, int? nextQuestionId)>
-            HandleNextAsync(string room, WebSocket socket, int questionId, int[] selectedOptionIds, string? answerText);
+        Task HandleNextAsync(string room, WebSocket socket, int questionId, int[] selectedOptionIds, string? answerText);
+        Task MarkLobbyReadyAsync(string room, WebSocket socket);
 
-        Task FinalizeAndPersistAsync(string room);
     }
 }

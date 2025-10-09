@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 using Quizback.Aplication.DTOs.Multiplayer;
 using Quizback.Infrastructure.AppDbContext;
 using System.Security.Claims;
@@ -73,10 +74,13 @@ namespace Quizback.Controllers
         }
 
         // GET: api/rooms
+   
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
+
             var rooms = await _db.Rooms
+                .Where(r => !r.IsOcuppied) // <-- hide occupied
                 .Select(model => new RoomResponse
                 {
                     Id = model.Id,
@@ -89,6 +93,9 @@ namespace Quizback.Controllers
                 .ToListAsync();
 
             return Ok(new { data = rooms, message = "Rooms retrieved successfully." });
+
+            
         }
+
     }
 }

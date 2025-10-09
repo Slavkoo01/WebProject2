@@ -1,4 +1,3 @@
-// src/hooks/useRoomSocket.js
 import { useEffect, useRef, useState, useCallback } from "react";
 import api from "../api/axios";
 
@@ -33,20 +32,22 @@ async function fetchProfile() {
   }
 }
 
-export default function useRoomSocket({ roomId, wsUrl }) {
+export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
   const room = String(roomId);
   const wsRef = useRef(null);
 
   const [connected, setConnected] = useState(false);
-  const [users, setUsers] = useState([]);
   const [me, setMe] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [scoreboard, setScoreboard] = useState([]);
 
-  const [question, setQuestion] = useState(null);   // { id, text, options[] }
+  const [lobby, setLobby] = useState({ ready: 0, total: 0, expected: expectedPlayers, started: false });
+  const [question, setQuestion] = useState(null);
   const [index, setIndex] = useState(0);
   const [total, setTotal] = useState(0);
-
   const [waiting, setWaiting] = useState(false);
-  const [scoreboard, setScoreboard] = useState([]); // [{ userId, username, score }]
+  const [atEnd, setAtEnd] = useState(false);
+   const [myAttemptId, setMyAttemptId] = useState(null);
 
   const log = useCallback((...a) => console.log("[useRoomSocket]", ...a), []);
 
@@ -71,7 +72,7 @@ export default function useRoomSocket({ roomId, wsUrl }) {
         if (cancelled) return;
         setConnected(true);
         setMe(profile);
-        const payload = { type: "join", room, user: profile };
+        const payload = { type: "join", room, user: profile, expectedPlayers };
         try { ws.send(JSON.stringify(payload)); } catch (e) { log("send join failed", e); }
       };
 
@@ -79,79 +80,78 @@ export default function useRoomSocket({ roomId, wsUrl }) {
         let msg; try { msg = JSON.parse(ev.data); } catch { return; }
 
         switch (msg?.type) {
-          case "room_users": {
-            const list = Array.isArray(msg.users) ? msg.users.map(normalizeUser) : [];
-            setUsers(list);
+          case "room_snapshot": {
+            // Full resume on reconnect
+            setUsers(Array.isArray(msg.users) ? msg.users.map(normalizeUser) : []);
+            const sb = msg.scoreboard || [];
+            setScoreboard(sb.map(s => ({ userId: Number(s.userId)||0, username: s.username ?? "", score: Number(s.score)||0 }))
+                            .sort((a,b)=>b.score-a.score));
+            setLobby({ ...(msg.lobby || {}), started: !!msg.started });
+            setIndex(Number(msg.index) || 0);
+            setTotal(Number(msg.total) || 0);
+            setAtEnd(!!msg.atEnd);
+            setQuestion(msg.question ?? null);
+            setWaiting(!!msg.waiting);
             break;
           }
-          case "user_joined": {
-            const u = normalizeUser(msg.user);
-            setUsers((prev) => (prev.some(x => x.id === u.id) ? prev : [...prev, u]));
+
+          case "room_users":
+            setUsers(Array.isArray(msg.users) ? msg.users.map(normalizeUser) : []);
             break;
-          }
-          case "user_left": {
-            const u = normalizeUser(msg.user);
-            setUsers((prev) => prev.filter((x) => x.id !== u.id));
+
+          case "lobby_ready_update":
+            setLobby((l) => ({ ...l, ready: msg.ready ?? 0, total: msg.total ?? 0, expected: msg.expected ?? expectedPlayers }));
             break;
-          }
-          case "question": {
-            const q = msg.question ?? null;
-            setIndex(msg.index ?? 0);
-            setTotal(msg.total ?? 0);
-            setQuestion(q ? { id: q.id, text: q.text, options: q.options || [] } : null);
+
+          case "start":
+            setLobby((l) => ({ ...l, started: true }));
+            setIndex(0);
+            setTotal(Number(msg.total) || 0);
+            setAtEnd(false);
+            break;
+
+          case "question":
+            setIndex(Number(msg.index) || 0);
+            setTotal(Number(msg.total) || 0);
+            setQuestion(msg.question ?? null);
             setWaiting(false);
             break;
-          }
-          case "advance": {
-            const q = msg.question ?? null;
-            setIndex(msg.toIndex ?? 0);
-            setTotal(msg.total ?? 0);
-            setQuestion(q ? { id: q.id, text: q.text, options: q.options || [] } : null);
+
+          case "advance":
+            setIndex(Number(msg.toIndex) || 0);
+            setTotal(Number(msg.total) || 0);
+            setQuestion(msg.question ?? null);
             setWaiting(false);
             break;
-          }
-          case "finish": {
-            setQuestion(null);
+
+          case "end_of_questions":
+            setAtEnd(true);
             setWaiting(false);
             break;
-          }
-          case "next_ack": {
-            setWaiting(!msg.allReady);
-            break;
-          }
+
           case "scoreboard_update": {
-            const sb = Array.isArray(msg.scoreboard) ? msg.scoreboard : [];
-            setScoreboard(sb.map(s => ({
-              userId: Number(s.userId) || 0,
-              username: s.username ?? "",
-              score: Number(s.score ?? 0)
-            })).sort((a,b)=>b.score-a.score));
+            const sb = msg.scoreboard || [];
+            setScoreboard(sb.map(s => ({ userId: Number(s.userId)||0, username: s.username ?? "", score: Number(s.score)||0 }))
+                            .sort((a,b)=>b.score-a.score));
             break;
           }
-          case "score_update": {
-            const u = msg.user || {};
-            const uid = Number(u.id) || 0;
-            const username = u.username ?? "";
-            const score = Number(msg.score ?? 0) || 0;
-            setScoreboard(prev => {
-              const map = new Map(prev.map(p => [p.userId, { ...p }]));
-              const ex = map.get(uid);
-              if (ex) map.set(uid, { ...ex, username, score });
-              else map.set(uid, { userId: uid, username, score });
-              return Array.from(map.values()).sort((a,b)=>b.score-a.score);
-            });
+
+          case "waiting_other":
+            setWaiting(true);
             break;
-          }
-          case "fastest_awarded": {
-            // purely informational; scoreboard will already reflect via score_update
+
+          case "finish":
+            setAtEnd(true);
+             if (typeof msg.attemptId === "number" && msg.attemptId > 0) { setMyAttemptId(msg.attemptId); }
             break;
-          }
-          default: break;
+
+          default:
+            break;
         }
       };
 
       ws.onclose = () => setConnected(false);
-      ws.onerror = (e) => log("WS error", e);
+      ws.onerror  = (e) => log("WS error", e);
     })();
 
     return () => {
@@ -165,32 +165,35 @@ export default function useRoomSocket({ roomId, wsUrl }) {
       setConnected(false);
       wsRef.current = null;
     };
-  }, [wsUrl, room, log]);
+  }, [wsUrl, room, expectedPlayers, log]);
+
+  // API
+  function sendLobbyReady() {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    try { ws.send(JSON.stringify({ type: "lobby_ready", room })); return true; } catch { return false; }
+  }
 
   function sendNext({ questionId, selectedOptionIds = [], answerText = "" }) {
     const ws = wsRef.current;
     if (!ws || ws.readyState !== WebSocket.OPEN) return false;
     try {
-      ws.send(JSON.stringify({
-        type: "next",
-        room,
-        questionId,
-        selectedOptionIds,
-        answerText
-      }));
+      ws.send(JSON.stringify({ type: "next", room, questionId, selectedOptionIds, answerText }));
       return true;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
+  }
+
+  function sendFinish() {
+    const ws = wsRef.current;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    try { ws.send(JSON.stringify({ type: "finish", room })); return true; } catch { return false; }
   }
 
   return {
-    connected,
-    users,
-    me,
-    question,    // { id, text, options[] }
-    index,
-    total,
-    waiting,
-    scoreboard,
-    sendNext
+    connected, me, users, scoreboard,
+    lobby, question, index, total, waiting, atEnd, myAttemptId,
+    sendLobbyReady, sendNext, sendFinish
   };
 }

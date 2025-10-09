@@ -1,9 +1,8 @@
-﻿// Middleware/WebSocketHandler.cs
-using System.Net.WebSockets;
+﻿using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
-using Quizback.Aplication.DTOs.Multiplayer;
 using Quizback.Aplication.Services.Interfaces;
+using Quizback.Aplication.DTOs.Multiplayer;
 
 namespace Quizback.Aplication.Multiplayer
 {
@@ -11,7 +10,6 @@ namespace Quizback.Aplication.Multiplayer
     {
         private readonly RequestDelegate _next;
         private readonly IRoomService _roomService;
-        private static readonly JsonSerializerOptions _json = new() { PropertyNameCaseInsensitive = true };
 
         public WebSocketHandler(RequestDelegate next, IRoomService roomService)
         {
@@ -33,24 +31,18 @@ namespace Quizback.Aplication.Multiplayer
 
         private async Task HandleSocketAsync(HttpContext ctx, WebSocket socket)
         {
-            var buffer = new byte[4 * 1024];
-
-            async Task SendJson(object o)
-            {
-                var json = JsonSerializer.Serialize(o, _json);
-                var bytes = Encoding.UTF8.GetBytes(json);
-                await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
-            }
+            var buffer = new byte[4096];
+            var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
             try
             {
                 while (socket.State == WebSocketState.Open)
                 {
-                    var result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
-                    if (result.MessageType == WebSocketMessageType.Close) break;
+                    var res = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+                    if (res.MessageType == WebSocketMessageType.Close) break;
 
-                    var raw = Encoding.UTF8.GetString(buffer, 0, result.Count);
-                    JsonDocument? doc = null;
+                    var raw = Encoding.UTF8.GetString(buffer, 0, res.Count);
+                    JsonDocument doc;
                     try { doc = JsonDocument.Parse(raw); } catch { continue; }
 
                     var root = doc.RootElement;
@@ -60,64 +52,59 @@ namespace Quizback.Aplication.Multiplayer
                     {
                         case "join":
                             {
-                                var room = root.TryGetProperty("room", out var rEl) ? (rEl.GetString() ?? "default") : "default";
-                                RoomUserDto user = new();
-                                if (root.TryGetProperty("user", out var uEl))
-                                    user = JsonSerializer.Deserialize<RoomUserDto>(uEl.GetRawText(), _json) ?? new RoomUserDto();
+                                var room = root.TryGetProperty("room", out var rEl) ? rEl.GetString() ?? "default" : "default";
+                                var user = root.TryGetProperty("user", out var uEl)
+                                    ? (JsonSerializer.Deserialize<RoomUserDto>(uEl.GetRawText(), jsonOptions) ?? new RoomUserDto())
+                                    : new RoomUserDto();
 
-                                await _roomService.JoinAsync(room, socket, user);
+                                var expected = root.TryGetProperty("expectedPlayers", out var eEl) &&
+                                               eEl.ValueKind == JsonValueKind.Number &&
+                                               eEl.TryGetInt32(out var exp)
+                                    ? Math.Max(2, exp)
+                                    : 2;
+
+                                await _roomService.JoinAsync(room, socket, user, expected);
                                 break;
                             }
 
                         case "leave":
-                            {
-                                await _roomService.LeaveAsync(socket);
-                                break;
-                            }
+                            await _roomService.LeaveAsync(socket);
+                            break;
 
-                        case "message":
+                        case "lobby_ready":
                             {
-                                var room = root.TryGetProperty("room", out var rEl) ? (rEl.GetString() ?? "default") : "default";
-                                var text = root.TryGetProperty("text", out var tx) ? (tx.GetString() ?? "") : "";
-                                var from = root.TryGetProperty("from", out var fr) ? (fr.GetString() ?? "") : "";
-                                await _roomService.BroadcastToRoomAsync(room, new { type = "message", text, from });
+                                var room = root.TryGetProperty("room", out var rEl) ? rEl.GetString() ?? "default" : "default";
+                                await _roomService.MarkLobbyReadyAsync(room, socket);
                                 break;
                             }
 
                         case "next":
                             {
-                                var room = root.TryGetProperty("room", out var rEl) ? (rEl.GetString() ?? "default") : "default";
-                                var qid = root.TryGetProperty("questionId", out var qEl) && qEl.ValueKind == JsonValueKind.Number ? qEl.GetInt32() : 0;
+                                var room = root.TryGetProperty("room", out var rEl) ? rEl.GetString() ?? "default" : "default";
+                                var questionId = root.TryGetProperty("questionId", out var qEl) && qEl.ValueKind == JsonValueKind.Number && qEl.TryGetInt32(out var qv) ? qv : 0;
 
-                                int[] selected = Array.Empty<int>();
-                                if (root.TryGetProperty("selectedOptionIds", out var sEl) && sEl.ValueKind == JsonValueKind.Array)
-                                    selected = sEl.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.Number).Select(e => e.GetInt32()).ToArray();
+                                var selected = root.TryGetProperty("selectedOptionIds", out var soEl) && soEl.ValueKind == JsonValueKind.Array
+                                    ? soEl.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.Number).Select(v => v.GetInt32()).ToArray()
+                                    : Array.Empty<int>();
 
-                                var answerText = root.TryGetProperty("answerText", out var aEl) && aEl.ValueKind == JsonValueKind.String ? aEl.GetString() : null;
+                                var answerText = root.TryGetProperty("answerText", out var atEl) && atEl.ValueKind == JsonValueKind.String ? atEl.GetString() : null;
 
-                                var (isCorrect, gotFastest, totalScore, allReady, hasNext, _) =
-                                    await _roomService.HandleNextAsync(room, socket, qid, selected, answerText);
-
-                                await SendJson(new { type = "next_ack", questionId = qid, isCorrect, gotFastest, totalScore, allReady });
+                                await _roomService.HandleNextAsync(room, socket, questionId, selected, answerText);
                                 break;
                             }
 
-                        case "ping":
+                        case "finish":
                             {
-                                var t = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                                await SendJson(new { type = "pong", t });
+                                var room = root.TryGetProperty("room", out var rEl) ? rEl.GetString() ?? "default" : "default";
+                                await _roomService.FinishAsync(room);
                                 break;
                             }
 
                         default:
-                            await SendJson(new { type = "error", message = $"Unknown type '{type}'." });
+                            // ignore unknowns
                             break;
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("[WS] error: " + ex);
             }
             finally
             {

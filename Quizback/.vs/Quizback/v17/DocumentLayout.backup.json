@@ -7,12 +7,20 @@
       "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\services\\roomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\multiplayer\\websockethandler.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\multiplayer\\websockethandler.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\dtos\\multiplayer\\roomuserdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\dtos\\multiplayer\\roomuserdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\services\\interfaces\\iroomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\services\\interfaces\\iroomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\domain\\entities\\quiz\\quizattempt.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:domain\\entities\\quiz\\quizattempt.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\multiplayer\\websockethandler.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\multiplayer\\websockethandler.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,32 +30,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 178,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 0,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "IRoomService.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\Interfaces\\IRoomService.cs",
-              "RelativeDocumentMoniker": "Aplication\\Services\\Interfaces\\IRoomService.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\Interfaces\\IRoomService.cs",
-              "RelativeToolTip": "Aplication\\Services\\Interfaces\\IRoomService.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAoAAABEAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-07T17:04:48.202Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "WebSocketHandler.cs",
-              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
-              "RelativeDocumentMoniker": "Aplication\\Multiplayer\\WebSocketHandler.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
-              "RelativeToolTip": "Aplication\\Multiplayer\\WebSocketHandler.cs",
-              "ViewState": "AgIAAC0AAAAAAAAAAAAYwHYAAAANAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-05T15:29:58.239Z"
-            },
             {
               "$type": "Document",
               "DocumentIndex": 0,
@@ -56,9 +40,62 @@
               "RelativeDocumentMoniker": "Aplication\\Services\\RoomService.cs",
               "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
               "RelativeToolTip": "Aplication\\Services\\RoomService.cs",
-              "ViewState": "AgIAAKEBAAAAAAAAAAAIwLMBAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAABQBAAAAAAAAAAAuwDcBAAAOAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-10-05T15:00:59.707Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "QuizAttemptController.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizAttemptController.cs",
+              "RelativeDocumentMoniker": "Controllers\\QuizAttemptController.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizAttemptController.cs",
+              "RelativeToolTip": "Controllers\\QuizAttemptController.cs",
+              "ViewState": "AgIAAE8AAAAAAAAAAAAcwGEAAAAqAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-08T22:25:50.88Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "QuizAttempt.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\QuizAttempt.cs",
+              "RelativeDocumentMoniker": "Domain\\Entities\\Quiz\\QuizAttempt.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Domain\\Entities\\Quiz\\QuizAttempt.cs",
+              "RelativeToolTip": "Domain\\Entities\\Quiz\\QuizAttempt.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-08T20:38:11.771Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "RoomUserDto.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\DTOs\\Multiplayer\\RoomUserDto.cs",
+              "RelativeDocumentMoniker": "Aplication\\DTOs\\Multiplayer\\RoomUserDto.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\DTOs\\Multiplayer\\RoomUserDto.cs",
+              "RelativeToolTip": "Aplication\\DTOs\\Multiplayer\\RoomUserDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-08T18:12:43.736Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "WebSocketHandler.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
+              "RelativeDocumentMoniker": "Aplication\\Multiplayer\\WebSocketHandler.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Multiplayer\\WebSocketHandler.cs",
+              "RelativeToolTip": "Aplication\\Multiplayer\\WebSocketHandler.cs",
+              "ViewState": "AgIAAFEAAAAAAAAAAAAAwGMAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-05T15:29:58.239Z",
               "EditorCaption": ""
             }
           ]
