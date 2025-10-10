@@ -38,8 +38,7 @@
               "RelativeToolTip": "Aplication\\Services\\Interfaces\\IQuizAttemptService.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwAsAAAA0AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T21:40:56.385Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-09T21:40:56.385Z"
             },
             {
               "$type": "Document",
@@ -51,8 +50,7 @@
               "RelativeToolTip": "Aplication\\Services\\QuizAttemptService.cs",
               "ViewState": "AgIAABoBAAAAAAAAAAAUwCwBAABVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T20:31:07.849Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-09T20:31:07.849Z"
             },
             {
               "$type": "Document",
@@ -64,8 +62,7 @@
               "RelativeToolTip": "Aplication\\DTOs\\Quiz\\QuizLogicResponseDto.cs",
               "ViewState": "AgIAAAsAAAAAAAAAAAAcwBkAAAAlAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T20:30:52.387Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-09T20:30:52.387Z"
             },
             {
               "$type": "Document",
@@ -75,7 +72,7 @@
               "RelativeDocumentMoniker": "Controllers\\QuizAttemptController.cs",
               "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizAttemptController.cs",
               "RelativeToolTip": "Controllers\\QuizAttemptController.cs",
-              "ViewState": "AgIAAGAAAAAAAAAAAAAmwHsAAAAyAAAAAAAAAA==",
+              "ViewState": "AgIAAGAAAAAAAAAAAAAowHsAAAAyAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-10-09T20:24:20.152Z",
               "EditorCaption": ""
