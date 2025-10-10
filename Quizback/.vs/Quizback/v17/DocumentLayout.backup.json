@@ -3,6 +3,10 @@
   "WorkspaceRootPath": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\aplication\\services\\roomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:aplication\\services\\roomservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|c:\\users\\slavko\\desktop\\webproject2\\quizback\\controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{4CDFD205-E486-44EE-B6AC-C3B0DE83C6C8}|Quizback.csproj|solutionrelative:controllers\\quizattemptcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -26,11 +30,24 @@
       "DocumentGroups": [
         {
           "DockedWidth": 178,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 0,
+              "Title": "RoomService.cs",
+              "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
+              "RelativeDocumentMoniker": "Aplication\\Services\\RoomService.cs",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
+              "RelativeToolTip": "Aplication\\Services\\RoomService.cs",
+              "ViewState": "AgIAADUCAAAAAAAAAAAqwEoCAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-09T23:28:39.909Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
               "Title": "IQuizAttemptService.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\Interfaces\\IQuizAttemptService.cs",
               "RelativeDocumentMoniker": "Aplication\\Services\\Interfaces\\IQuizAttemptService.cs",
@@ -42,7 +59,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "QuizAttemptService.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\QuizAttemptService.cs",
               "RelativeDocumentMoniker": "Aplication\\Services\\QuizAttemptService.cs",
@@ -54,7 +71,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "QuizLogicResponseDto.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\DTOs\\Quiz\\QuizLogicResponseDto.cs",
               "RelativeDocumentMoniker": "Aplication\\DTOs\\Quiz\\QuizLogicResponseDto.cs",
@@ -66,16 +83,15 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "QuizAttemptController.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizAttemptController.cs",
               "RelativeDocumentMoniker": "Controllers\\QuizAttemptController.cs",
               "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Controllers\\QuizAttemptController.cs",
               "RelativeToolTip": "Controllers\\QuizAttemptController.cs",
-              "ViewState": "AgIAAGAAAAAAAAAAAAAowHsAAAAyAAAAAAAAAA==",
+              "ViewState": "AgIAACQAAAAAAAAAAAAqwDsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T20:24:20.152Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-09T20:24:20.152Z"
             }
           ]
         }

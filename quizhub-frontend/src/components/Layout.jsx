@@ -44,9 +44,10 @@ export default function Layout({ children }) {
         <Box
           sx={{
             width: "100%",
-            maxWidth: 1200,
+            maxWidth: 1155,
             px: 2.5,
             py: 1.25,
+            mb: 1,
             borderRadius: 9999, // pill
             background: gradient,
             border: (t) => `0px solid ${t.palette.divider}`,
@@ -83,7 +84,7 @@ export default function Layout({ children }) {
                         color: '#FFFFFF',          // text-main
                         textTransform: 'none',
                         '&:hover': { bgcolor: '#127235' }, // a bit darker on hover
-                      }}
+                       }}
                     >
                       Create Room
                     </Button>

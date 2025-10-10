@@ -38,8 +38,8 @@
               "Title": "RoomService.cs",
               "DocumentMoniker": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
               "RelativeDocumentMoniker": "Aplication\\Services\\RoomService.cs",
-              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs*",
-              "RelativeToolTip": "Aplication\\Services\\RoomService.cs*",
+              "ToolTip": "C:\\Users\\Slavko\\Desktop\\WebProject2\\Quizback\\Aplication\\Services\\RoomService.cs",
+              "RelativeToolTip": "Aplication\\Services\\RoomService.cs",
               "ViewState": "AgIAADUCAAAAAAAAAAAqwEoCAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-10-09T23:28:39.909Z",
@@ -91,8 +91,7 @@
               "RelativeToolTip": "Controllers\\QuizAttemptController.cs",
               "ViewState": "AgIAACQAAAAAAAAAAAAqwDsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-09T20:24:20.152Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-10-09T20:24:20.152Z"
             }
           ]
         }
