@@ -1,4 +1,4 @@
-﻿// Services/Interfaces/IRoomService.cs
+﻿
 using Quizback.Aplication.DTOs.Multiplayer;
 using System.Net.WebSockets;
 

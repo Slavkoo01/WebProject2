@@ -26,10 +26,10 @@ namespace Quizback.Aplication.Services
             public int Score { get; set; }
             public HashSet<int> CorrectQuestions { get; } = new();
             public int AttemptId { get; set; } = 0;
-            // TIMER (per-player)
-            public int RemainingSeconds { get; set; } = 0;   // mutable remaining time
-            public bool TimerRunning { get; set; } = false;  // running vs paused
-            public DateTime? LastResumedUtc { get; set; } = null; // when last resumed
+           
+            public int RemainingSeconds { get; set; } = 0;   
+            public bool TimerRunning { get; set; } = false; 
+            public DateTime? LastResumedUtc { get; set; } = null; 
 
         }
 
@@ -37,7 +37,7 @@ namespace Quizback.Aplication.Services
         {
             public int ExpectedPlayers { get; set; } = 2;
 
-            public ConcurrentDictionary<int, PlayerState> Players { get; } = new(); // key = userId
+            public ConcurrentDictionary<int, PlayerState> Players { get; } = new(); 
 
             public bool Started { get; set; } = false;
             public DateTime? StartedAtUtc { get; set; } = null;
@@ -47,11 +47,11 @@ namespace Quizback.Aplication.Services
             public int? CurrentQuestionId { get; set; }
 
             public List<AttemptAnswer> Answers { get; } = new();
-            public Dictionary<int, int> FirstCorrectByQuestion { get; } = new(); // questionId -> userId
+            public Dictionary<int, int> FirstCorrectByQuestion { get; } = new(); 
 
-            // TIMER (room-level)
+            
             public System.Threading.Timer? Ticker { get; set; } = null;  // 1Hz heartbeat
-            public bool Finishing { get; set; } = false;                 // guard FinishAsync reentry
+            public bool Finishing { get; set; } = false;                 
 
             public object LockObj { get; } = new();
         }
@@ -70,14 +70,14 @@ namespace Quizback.Aplication.Services
 
             var st = _rooms.GetOrAdd(room, _ => new RoomState { ExpectedPlayers = Math.Max(2, expectedPlayers) });
 
-            // upsert player by userId (replace old socket on reconnect)
+            
             var ps = st.Players.GetOrAdd(user.Id, _ => new PlayerState { User = user });
             lock (st.LockObj)
             {
-                ps.User = user;     // refresh username/email if changed
-                ps.Socket = socket; // replace stale
+                ps.User = user;     
+                ps.Socket = socket; 
                 ps.Connected = true;
-                // NOTE: we do NOT reset LobbyReady/ReadyNext/Score on reconnect
+                
             }
 
             // broadcast roster for others
@@ -117,7 +117,7 @@ namespace Quizback.Aplication.Services
                         });
                     }
 
-                    // DO NOT remove empty room here (we want persistence across disconnects)
+                   
                     return;
                 }
             }
@@ -171,16 +171,15 @@ namespace Quizback.Aplication.Services
             st.Started = true;
             st.StartedAtUtc = DateTime.UtcNow;
 
-            // mark occupied
             dbRoom.IsOcuppied = true;
             await db.SaveChangesAsync();
 
-            // Ensure a QuizAttempt for each player and store its Id on PlayerState
+          
             using (var tx = await db.Database.BeginTransactionAsync())
             {
                 foreach (var (_, ps) in st.Players)
                 {
-                    // Safety: if reconnect/start was called twice, don't duplicate
+                    
                     if (ps.AttemptId > 0) continue;
 
                     var attempt = new QuizAttempt
@@ -194,30 +193,30 @@ namespace Quizback.Aplication.Services
                     };
 
                     db.QuizAttempts.Add(attempt);
-                    await db.SaveChangesAsync();          // gets attempt.Id
-                    ps.AttemptId = attempt.Id;            // persist Id in PlayerState
+                    await db.SaveChangesAsync();          
+                    ps.AttemptId = attempt.Id;           
                 }
 
                 await tx.CommitAsync();
             }
 
-            /*Timer*/
+            
             var quiz = await db.Quizzes.FirstOrDefaultAsync(q => q.Id == st.QuizId);
             var limitSeconds = (int)Math.Max(0, quiz?.TimeLimit.TotalSeconds ?? 0);
 
-            // INIT timers
+           
             lock (st.LockObj)
             {
                 TimerInit(st, limitSeconds);
             }
 
-            // start heartbeat
+           
             TimerStartTicker(room, st);
 
-            // include time limit in the 'start' event (handy for first render)
+         
             await BroadcastToRoomAsync(room, new { type = "start", total = st.TotalQuestions, timeLimitSeconds = limitSeconds });
 
-            // Send first question
+            
             var q = await GetQuestionWithOptionsAsync(st.QuizId, st.CurrentIndex);
             if (q != null)
             {
@@ -269,7 +268,7 @@ namespace Quizback.Aplication.Services
                 // scoring
                 if (isCorrect && player.CorrectQuestions.Add(questionId))
                 {
-                    player.Score += 1; // correct
+                    player.Score += 1; 
                     if (!st.FirstCorrectByQuestion.ContainsKey(questionId))
                     {
                         st.FirstCorrectByQuestion[questionId] = userId;
@@ -278,11 +277,11 @@ namespace Quizback.Aplication.Services
                     }
                 }
                 
-                // mark this player ready to advance
+                
                 player.ReadyNext = true;
-                // pause this player while they wait
+               
                 TimerOnNextPressed(st, player);
-                // check readiness among connected players
+                
                 var active = st.Players.Values.Where(p => p.Connected).ToList();
                 allReady = active.Count > 0 && active.All(p => p.ReadyNext);
                 /*--------Persist AnswerAttempts------*/
@@ -318,7 +317,7 @@ namespace Quizback.Aplication.Services
 
             
 
-            // update scores for everyone
+            
             await BroadcastScoreboardAsync(room, st);
 
             if (gotFastest)
@@ -363,7 +362,7 @@ namespace Quizback.Aplication.Services
             }
             else
             {
-                // tell THIS player he's waiting for others
+                
                 await SendToAsync(player.Socket, new { type = "waiting_other" });
             }
         }
@@ -375,7 +374,7 @@ namespace Quizback.Aplication.Services
 
             if (!_rooms.TryGetValue(room, out var st)) return;
             TimerStop(st); 
-            var attemptIds = new Dictionary<int, int>(); // userId -> attemptId
+            var attemptIds = new Dictionary<int, int>(); 
 
             try
             {
@@ -384,7 +383,7 @@ namespace Quizback.Aplication.Services
 
                 
 
-                // (1) Write a QuizAttempt for each player
+               
                 if (st.QuizId.HasValue)
                 {
                     foreach (var kv in st.Players)
@@ -419,7 +418,6 @@ namespace Quizback.Aplication.Services
                     await db.SaveChangesAsync();
                 }
 
-                // (2) Mark room FREE again (so it can be listed in GetAll)
                 var roomId = ParseRoomId(room);
                 var dbRoom = await db.Rooms.FirstOrDefaultAsync(r => r.Id == roomId);
                 if (dbRoom != null)
@@ -433,7 +431,7 @@ namespace Quizback.Aplication.Services
                 Console.WriteLine($"[RoomService] Finish persist error: {ex}");
             }
 
-            // (3) Tell each player their own attemptId, then clear room state
+            
             foreach (var kv in st.Players)
             {
                 var ps = kv.Value;
@@ -447,7 +445,7 @@ namespace Quizback.Aplication.Services
                 }
             }
 
-            _rooms.TryRemove(room, out _); // wipe in-memory state after notifying clients
+            _rooms.TryRemove(room, out _); 
             
             
            
@@ -515,7 +513,7 @@ namespace Quizback.Aplication.Services
                     expected = st.ExpectedPlayers
                 },
                 question = qObj,
-                // waiting: if this player has pressed next but others haven't
+               
                 waiting = forPlayer.ReadyNext && st.Players.Values.Where(p => p.Connected).Any(p => !p.ReadyNext),
                 timers,
                 myRemaining
@@ -692,7 +690,7 @@ namespace Quizback.Aplication.Services
         private void TimerOnNextPressed(RoomState st, PlayerState player)
         {
             // caller holds lock
-            TimerPause(player); // user that pressed Next pauses while waiting
+            TimerPause(player); 
         }
 
         private void TimerOnAdvance(RoomState st)

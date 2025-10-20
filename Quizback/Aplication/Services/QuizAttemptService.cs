@@ -113,9 +113,7 @@ namespace Quizback.Aplication.Services
 
             if (existing != null)
             {
-                // --- IMPORTANT: preserve fastest bonus if it already exists in DB ---
-                // existing.IsFastest may already be true (awarded by ProcessAnswerAsync).
-                // If we blindly set PointsAwarded = points we would overwrite fastest bonus (2 -> 1).
+                
                 var prevPoints = existing.PointsAwarded;
                 var prevIsFastest = existing.IsFastest;
 
@@ -123,7 +121,7 @@ namespace Quizback.Aplication.Services
                 existing.AnswerText = request.AnswerText;
                 existing.IsCorrect = isCorrect;
 
-                // calculate fastest bonus based on current DB value
+            
                 var fastestBonus = existing.IsFastest ? 1m : 0m;
                 existing.PointsAwarded = points + fastestBonus;
 
@@ -369,7 +367,6 @@ namespace Quizback.Aplication.Services
                 Rank = idx + 1
             }).ToList();
         }
-
 
         //Live Quiz
         public async Task<AttemptPointsResponse> SubmitAnswerAsync(int attemptId, SaveAnswerRequest request, int performedByUserId)

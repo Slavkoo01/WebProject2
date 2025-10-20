@@ -203,7 +203,7 @@ export default function useRoomSocket({ roomId, wsUrl, expectedPlayers = 2 }) {
           ws.send(JSON.stringify({ type: "leave" }));
           ws.close();
         }
-      } catch {}
+      } catch {console.error("Bruh")}
       setConnected(false);
       wsRef.current = null;
     };

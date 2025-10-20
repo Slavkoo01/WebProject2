@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import {
   Box, Paper, Typography, Divider, Button, List, ListItem, FormControlLabel, Checkbox, Radio
 } from "@mui/material";
-import useRoomSocket from "../../hooks/useRoomSocket";
+import useRoomSocket from "../../hooks/RoomSocket";
 import Timer from "../../components/Timer";
 
 export default function Room() {
